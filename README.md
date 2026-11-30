@@ -1,4 +1,4 @@
-# Ball Star (Applis EPS Élèves)
+# Ball Star (MesAppsEPS Élève)
 Challenge XP pour les activités d'opposition : tennis de table, badminton, tennis, pickleball, padel, boxe française, lutte, judo.
 L'élève enregistre ses matchs, gagne de l'expérience, monte de niveau (Bronze, Argent, Or, Star) et débloque des avatars originaux avec les niveaux et des défis spéciaux.
 
@@ -56,9 +56,9 @@ Boutons « 📜 Règles du jeu » (pop-up avec le barème, les niveaux et les pa
 Le Bilan (carte Sauvegarde) propose, sous le bouton d'export, un lien « Télécharger l'application NEO Pocket » (logo de l'ENT NEO, vers https://edifice.io/nos-produits/neo/neo-pocket/) pour envoyer le fichier de sauvegarde au professeur. L'envoi direct vers Nuage (v2.0 à v2.2) a été retiré en v2.3.
 
 ## Données (consignes du portail)
-- Identification par `eleve-core.js` (nom, prénom, classe issus du portail Applis EPS Élèves, sinon saisis par l'élève).
+- Identification par `eleve-core.js` (nom, prénom, classe issus du portail MesAppsEPS Élève, sinon saisis par l'élève).
 - Une ligne par match dans la feuille **ballstar** de la base locale « EPSEleves » : récupérée automatiquement par le portail.
-- « Exporter mes données » : `NOM_Prenom_Classe_BallStar.xlsx` (colonnes Nom, Prénom, Classe + détail du match), importable dans Mes Apps EPS.
+- « Exporter mes données » : `NOM_Prenom_Classe_BallStar.xlsx` (colonnes Nom, Prénom, Classe + détail du match), importable dans MesAppsEPS Prof.
 - « Effacer mes données » : avertissement avec proposition d'exporter d'abord.
 - Toute la progression est recalculée à partir des matchs : réimporter une sauvegarde dans le portail restaure XP, niveau et avatars.
 

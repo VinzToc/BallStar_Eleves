@@ -1,4 +1,4 @@
-/* Ball Star — challenge XP pour les sports de raquette et de combat (Applis EPS Élèves).
+/* Ball Star — challenge XP pour les sports de raquette et de combat (MesAppsEPS Élève).
    Une ligne par match dans la feuille « ballstar » du classeur de l'élève (base locale « EPSEleves » partagée avec le portail).
    Toute la progression (XP, niveau, défis, avatars) est recalculée à partir des matchs : réimporter une sauvegarde restaure tout. */
 (function(){
