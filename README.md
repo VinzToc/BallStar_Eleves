@@ -67,7 +67,7 @@ Le Bilan (carte Sauvegarde) propose, sous le bouton d'export, un lien « Téléc
 `eps-core.js` et `eleve-core.js` sont des copies de celles du portail : les recopier si le portail évolue. `bs-rules.js` doit rester identique à celui de BallStar_Prof.
 
 ## Ajout au portail
-Dans `apps.json` du dépôt `Applis_EPS_Eleves`, ajouter (et copier `icons/icon-192-BallStar.png` dans `icons/` du portail) :
+Dans `apps.json` du dépôt `MesAppsEPS_Eleve`, ajouter (et copier `icons/icon-192-BallStar.png` dans `icons/` du portail) :
 ```json
 {"id":"ballstar","nom":"Ball Star","desc":"Challenge XP en raquettes et combat : gagne des niveaux et débloque des avatars","url":"https://vinztoc.github.io/BallStar_Eleves/","icon":"icons/icon-192-BallStar.png","emoji":"⭐","couleur":"#ffe14a,#8f5bff","categorie":"Performances"}
 ```
