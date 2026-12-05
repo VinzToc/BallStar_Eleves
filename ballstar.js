@@ -235,7 +235,7 @@ $('#qrPhoto').onchange=async e=>{const f=e.target.files[0];e.target.value='';if(
   for(const max of [1200,800,1800,500]){const cv=document.createElement('canvas'),k=Math.min(1,max/Math.max(img.width,img.height));cv.width=Math.round(img.width*k);cv.height=Math.round(img.height*k);
    const cx=cv.getContext('2d');cx.drawImage(img,0,0,cv.width,cv.height);const d=cx.getImageData(0,0,cv.width,cv.height);r=jsQR(d.data,d.width,d.height,{inversionAttempts:'attemptBoth'});if(r)break}
   if(!r)throw new Error('aucun QR code trouvé sur la photo');importMatch(codeFrom(r.data))}catch(x){toast('Photo illisible : '+(x.message||x),true)}};
-async function importMatch(code){let m;try{m=R_.decodeMatch(code,CFG)}catch(x){return toast('QR code refusé : '+x.message,true)}
+async function importMatch(code){if(/^EPS-BS1/.test(String(code||'').trim()))return reglagesRecus(code);let m;try{m=R_.decodeMatch(code,CFG)}catch(x){return toast('QR code refusé : '+x.message,true)}
  if(!await needMe())return toast("Identifie-toi pour récupérer ton match.",true);
  if(ROWS.some(r=>r['ID match']===m.id))return toast('Ce match est déjà dans ton historique.',true);
  if(isMe(m.o))return toast("Tu étais l'observateur de ce match : il est déjà dans ton historique.",true);
@@ -299,6 +299,24 @@ async function exporter(){if(!ME){toast("Identifie-toi d'abord.",true);return fa
   EPS.downloadXLSX(o,name);toast('Fichier exporté : '+name);return true}catch(e){toast('Export impossible : '+(e.message||e),true);return false}}
 $('#bExport').onclick=exporter;
 
+/* ───────── Bilan de séance → QR code pour le professeur (comme les autres applis) ─────────
+   Matchs et matchs observés d'une date ; plusieurs QR peu denses si la séance est chargée. L'XP est recalculée chez le prof. */
+function qrSVGbilan(t){qrcode.stringToBytes=qrcode.stringToBytesFuncs['UTF-8'];const q=qrcode(0,'L');q.addData(t,'Byte');q.make();return q.createSvgTag({cellSize:8,margin:4,scalable:true})}
+$('#bQR').onclick=async()=>{if(!await needMe())return toast("Identifie-toi d'abord.",true);const D=BSQR.dates(ROWS);if(!D.length)return toast("Aucun match à envoyer pour l'instant.",true);
+ let date=D[0],parts=[],i=0;const m=$('#modal');
+ const draw=()=>{parts=BSQR.encoderBilan(ME,date,ROWS,CFG);i=Math.min(i,parts.length-1);const t=parts[i],n=ROWS.filter(r=>String(r.Date)===date).length,code=QRT.pack(t);
+  m.innerHTML=`<div class="modal"><div class="mbox qrbil"><h2>📱 Mon bilan</h2><p style="margin:2px 0">${esc(meName())}${ME.classe?' · '+esc(ME.classe):''}</p>
+   <label class="f" for="bqD" style="text-align:left">Séance</label><select id="bqD">${D.map(d=>`<option value="${d}" ${d===date?'selected':''}>${esc(fmtDate(d))}${d===D[0]?' (la plus récente)':''}</option>`).join('')}</select>
+   <p class="mut" style="margin:8px 0 0">${n} ligne${n>1?'s':''} (matchs joués et observés) · montre ce QR à ton professeur.</p>
+   <div class="qrbox">${qrSVGbilan(t)}</div>
+   ${parts.length>1?`<p style="font-weight:900;margin:4px 0">QR ${i+1} / ${parts.length}</p><div class="row"><button class="btn g" data-b="prev" ${i?'':'disabled'}>◀ Précédent</button><button class="btn" data-b="next" ${i<parts.length-1?'':'disabled'}>Suivant ▶</button></div>`:''}
+   <details style="text-align:left;margin-top:8px"><summary>Code texte (si le professeur n'a pas de caméra)</summary><div class="qrcode-txt">${esc(code)}</div><button class="btn g" data-b="copy" style="margin-top:6px">Copier le code</button></details>
+   <div class="row" style="margin-top:12px"><button class="btn g" data-b="close">Fermer</button></div></div></div>`;
+  $('#bqD').onchange=e=>{date=e.target.value;i=0;draw()};
+  m.querySelectorAll('[data-b]').forEach(b=>b.onclick=async()=>{const k=b.dataset.b;if(k==='close')m.innerHTML='';if(k==='prev'){i--;draw()}if(k==='next'){i++;draw()}
+   if(k==='copy'){try{await navigator.clipboard.writeText(code);b.textContent='✅ Copié'}catch(x){b.textContent='Copie impossible : sélectionne le code'}}})};
+ draw()};
+
 $('#bClear').onclick=async()=>{if(!ME)return toast("Aucune donnée : tu n'es pas identifié.",true);
  const v=await modal(`<h2>⚠️ Effacer Ball Star ?</h2><p>As-tu pensé à <b>exporter ta sauvegarde (.xlsx)</b> ? Effacer supprime définitivement tes matchs, ton XP et tes avatars Ball Star sur cet appareil.</p>`,
   [{t:'⬇️ Exporter d\'abord',v:'exp'},{t:'Effacer',v:'del',cls:'r'},{t:'Annuler',v:'',cls:'g'}]);
@@ -321,7 +339,13 @@ function reglesHTML(){const c=CFG,src=R_.isDefault(c)?'Réglages par défaut':'R
  <h3>Avatars légendaires</h3><div class="prev">${AVATARS.filter(a=>a.legende!=null).map(a=>`<div><span>✨ ${esc(a.nom)}</span><span>${c.legendes[a.legende]} étoiles de défis</span></div>`).join('')}</div>
  <p class="mut" style="margin:6px 0 0">Tu as ${ST.etoiles} étoile${ST.etoiles>1?'s':''} sur ${ST.defis.length*3}.</p></div>`}
 $('#aRegles').onclick=()=>modal(reglesHTML(),[{t:'OK',v:1}]);
-$('#aImp').onclick=()=>$('#cfgFile').click();
+/* Réglages du prof : par QR code (comme les autres applis) ou par le fichier .xlsx */
+$('#aImp').onclick=async()=>{const v=await modal(`<h2>📥 Règles du professeur</h2><p>Ton professeur t'affiche un <b>QR code</b> (ou te donne un fichier .xlsx).</p>`,[{t:'📷 Scanner le QR du prof',v:'qr'},{t:'📄 Fichier .xlsx',v:'f',cls:'g'},{t:'Annuler',v:'',cls:'g'}]);
+ if(v==='f')$('#cfgFile').click();if(v==='qr')QRT.scan('Scanner le QR « réglages » du professeur',reglagesRecus)};
+function reglagesRecus(txt){if(/^B2~|#m=/.test(String(txt).trim()))return importMatch(codeFrom(txt));
+ try{CFG=BSQR.decoderReglages(txt);saveCfg();ST=state(ROWS);renderAll();
+  modal(`<h2>✅ Règles reçues</h2><p>Les réglages de ton professeur sont enregistrés (code ${esc(R_.codeCourt(CFG))}).</p>`,[{t:'Voir les règles',v:'r'},{t:'OK',v:'',cls:'g'}]).then(v=>{if(v)$('#aRegles').click()})}
+ catch(x){toast('QR refusé : '+(x.message||x),true)}}
 $('#cfgFile').onchange=async e=>{const f=e.target.files[0];e.target.value='';if(!f)return;
  try{const sh=(await BSX.read(await f.arrayBuffer())).find(s=>R_.norm(s.name)===R_.norm(CFG_SHEET));if(!sh)throw new Error('ce n\'est pas un fichier de réglages Ball Star');
   const r=R_.depuisLignes(sh.rows);

@@ -80,3 +80,8 @@ Dans `apps.json` du dépôt `MesAppsEPS_Eleve`, ajouter (et copier `icons/icon-1
 - Le code de contrôle « R2 » est calculé sur le contenu du fichier : un fichier de réglages reste valable d'une version à l'autre.
 - Le fichier contient aussi l'ancien code, pour les applis élèves pas encore mises à jour.
 - Les deux applis utilisent désormais la dernière version dès qu'il y a du réseau (service worker « réseau d'abord »).
+
+## Échanges par QR code avec Ball Star Prof (v2.4, comme les autres applis)
+- **Réglages du prof → élève** : Arène → « 📥 Importer les règles du prof » → « 📷 Scanner le QR du prof » (caméra, photo ou code collé). QR « EPS-BS1 » : seules les différences avec les réglages par défaut voyagent. Le fichier .xlsx reste possible.
+- **Bilan de séance → prof** : Bilan → « 📱 Envoyer mon bilan au prof (QR code) ». QR « EPS-BB1 » : matchs et matchs observés de la date choisie, découpés en plusieurs QR peu denses (≈ 57×57 modules au plus) si la séance est chargée ; code texte à copier si le prof n'a pas de caméra. L'XP n'est pas transmise : le prof la recalcule.
+- Fichiers : `bs-qr.js` (identique dans BallStar_Prof), `lib/qr-tools.js` (outil QR commun aux applis EPS).

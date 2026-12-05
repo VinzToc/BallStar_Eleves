@@ -118,6 +118,7 @@
  <div class="card"><h2>Historique</h2><div class="mlist" id="bHist"></div></div>
  <div class="card"><h2>Sauvegarde</h2>
   <p class="mut" style="margin-top:-4px">Tes matchs sont aussi enregistrés automatiquement dans le portail MesAppsEPS Élève (onglet « ballstar » de ton fichier). Exporte ton fichier pour le garder sur ton appareil ou le remettre à ton professeur.</p>
+  <button class="btn v big" id="bQR" style="margin-bottom:10px;font-size:1.15rem">📱 Envoyer mon bilan au prof (QR code)</button>
   <div class="row"><button class="btn" id="bExport">⬇️ Exporter mes données (.xlsx)</button><button class="btn r" id="bClear">🗑️ Effacer mes données</button></div>
   <a class="neo" href="https://edifice.io/nos-produits/neo/neo-pocket/" target="_blank" rel="noopener"><img src="icons/neo-pocket.png" alt="NEO Pocket" width="56" height="56"><span><b>Télécharger l'application NEO Pocket</b><small>Pour envoyer ton fichier de sauvegarde à ton professeur par l'ENT NEO.</small></span></a>
  </div>
@@ -143,9 +144,11 @@
 <script src="eleve-core.js"></script>
 <script src="bs-xlsx.js"></script>
 <script src="bs-rules.js"></script>
+<script src="bs-qr.js"></script>
 <script src="bs-art.js"></script>
 <script src="lib/qrcode.js"></script>
 <script src="lib/jsQR.js"></script>
+<script src="lib/qr-tools.js"></script>
 <script src="ballstar.js"></script>
 <script src="nouveautes.js" defer></script>
 <script src="footer.js" data-pdc="eleve" defer></script>

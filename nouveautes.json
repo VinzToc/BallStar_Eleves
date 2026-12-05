@@ -1,5 +1,13 @@
 [
  {
+  "v": "2.4.0",
+  "date": "2026-12-05",
+  "items": [
+   "Bilan → « 📱 Envoyer mon bilan au prof (QR code) » : choisis la séance, montre le QR à ton professeur (plusieurs QR peu denses si la séance est chargée, code texte à copier sinon).",
+   "Arène → « 📥 Importer les règles du prof » : scanne le QR code de ton professeur (ou utilise toujours le fichier .xlsx)."
+  ]
+ },
+ {
   "v": "2.3.9",
   "date": "2026-11-30",
   "items": [
