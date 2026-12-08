@@ -117,9 +117,9 @@
  <div class="card"><h2>Mes bonus BallStar</h2><div class="tbl" id="bObs"></div></div>
  <div class="card"><h2>Historique</h2><div class="mlist" id="bHist"></div></div>
  <div class="card"><h2>Sauvegarde</h2>
-  <p class="mut" style="margin-top:-4px">Tes matchs sont aussi enregistrés automatiquement dans le portail MesAppsEPS Élève (onglet « ballstar » de ton fichier). Exporte ton fichier pour le garder sur ton appareil ou le remettre à ton professeur.</p>
+  <p class="mut" style="margin-top:-4px">Tes matchs sont aussi enregistrés automatiquement dans le portail MesAppsEPS Élève (onglet « ballstar » de ton fichier). « 💾 Sauvegarder ma progression » crée un fichier .json (matchs, XP, avatars, règles du prof) à garder sur ton appareil ou ton ENT : « 📂 Restaurer une sauvegarde » le relit, par exemple sur un nouvel appareil. Pour ton professeur, utilise le QR code.</p>
   <button class="btn v big" id="bQR" style="margin-bottom:10px;font-size:1.15rem">📱 Envoyer mon bilan au prof (QR code)</button>
-  <div class="row"><button class="btn" id="bExport">⬇️ Exporter mes données (.xlsx)</button><label class="btn g" for="bkFile">📂 Importer une sauvegarde (.xlsx ou .json)</label><button class="btn r" id="bClear">🗑️ Effacer mes données</button></div>
+  <div class="row"><button class="btn" id="bExport">💾 Sauvegarder ma progression</button><label class="btn g" for="bkFile">📂 Restaurer une sauvegarde</label><button class="btn r" id="bClear">🗑️ Effacer mes données</button></div>
   <a class="neo" href="https://edifice.io/nos-produits/neo/neo-pocket/" target="_blank" rel="noopener"><img src="icons/neo-pocket.png" alt="NEO Pocket" width="56" height="56"><span><b>Télécharger l'application NEO Pocket</b><small>Pour envoyer ton fichier de sauvegarde à ton professeur par l'ENT NEO.</small></span></a>
  </div>
 </section>
@@ -136,7 +136,7 @@
 </div></nav>
 <div id="modal"></div>
 <input type="file" id="qrPhoto" accept="image/*" capture="environment" hidden>
-<input type="file" id="bkFile" accept=".xlsx,.json,application/json,application/vnd.openxmlformats-officedocument.spreadsheetml.sheet" hidden>
+<input type="file" id="bkFile" hidden>
 <input type="file" id="cfgFile" accept=".xlsx,application/vnd.openxmlformats-officedocument.spreadsheetml.sheet" hidden>
 
 <script src="version.js"></script>

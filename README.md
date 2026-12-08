@@ -96,3 +96,8 @@ Bilan → « 📂 Importer une sauvegarde (.xlsx ou .json) » :
 - `.xlsx` : fichier exporté par Ball Star (`NOM_Prenom_Classe_BallStar.xlsx`) ou fichier complet de MesAppsEPS Élève (feuille « ballstar ») ;
 - `.json` : sauvegarde complète du portail MesAppsEPS Élève (format `EPSEleves-sauvegarde-complete`).
 Seuls les matchs Ball Star sont repris, ajoutés à l'historique sans doublon (la version corrigée la plus récente l'emporte). Si personne n'est identifié, l'élève de la sauvegarde l'est ; si c'est un autre élève, l'appli demande : importer dans ma fiche ou passer sur cet élève.
+
+## Sauvegarde de la progression (v2.7)
+- « 💾 Sauvegarder ma progression » remplace l'export .xlsx : fichier `NOM_Prenom_Classe_BallStar_AAAA-MM-JJ.json` (format `BallStar-progression` : matchs et matchs observés, règles du prof signées, avatar choisi). Sur iPhone / iPad (appli installée), passe par la feuille de partage.
+- « 📂 Restaurer une sauvegarde » : relit ce fichier (reconnu par son contenu, même si son nom a changé), la sauvegarde complète du portail (.json) ou un ancien fichier .xlsx ; ajout sans doublon ; les règles du prof sont reprises si l'appareil est encore sur les règles par défaut.
+- Pour le professeur : bilan par QR code. Les matchs restent aussi enregistrés dans la base du portail MesAppsEPS Élève (son export .xlsx est inchangé).

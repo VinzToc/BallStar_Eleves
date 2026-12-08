@@ -329,19 +329,27 @@ async function modifierMatch(r){if(!ME)return;const val={adv:r.Adversaire||'',me
 function rouvrirObservation(r){if(!ME)return;if(LIVE)return toast('Un direct est déjà en cours.',true);
  LIVE={id:r['ID match'],act:r['Activité'],p:[['A','B'],['B','A']].map(([a])=>({n:r['Joueur '+a],obs:r['Bonus '+a]||'',src:'Observateur',s:N(r['Score '+a]),b:N(r['Bonus '+a+' validés'])})),hist:[],t:Date.now(),reo:rk(r)};
  saveLive();openLive(false);toast('Match rouvert : corrige le score ou les bonus, puis « Fin du match ».')}
+/* ───────── Sauvegarde de la progression (.json) : matchs, matchs observés, règles du prof, avatar choisi ───────── */
+const SAUV='BallStar-progression';
+async function enregistrerFichier(blob,name){try{if(navigator.standalone&&navigator.canShare){const f=new File([blob],name,{type:blob.type});if(navigator.canShare({files:[f]})){await navigator.share({files:[f],title:name});return}}}catch(e){if(e&&e.name==='AbortError')return}
+ const a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download=name;document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(a.href),4000)}
 async function exporter(){if(!ME){toast("Identifie-toi d'abord.",true);return false}
- if(!ROWS.length){toast("Aucun match à exporter pour l'instant.",true);return false}
- try{const o=await EPS.exportXLSX({ids:[ME.id],apps:[APP_ID],sansEleves:true});
-  const name=[fileSafe(ME.nom).toUpperCase(),fileSafe(ME.prenom),fileSafe(ME.classe)].filter(Boolean).join('_')+'_BallStar.xlsx';
-  EPS.downloadXLSX(o,name);toast('Fichier exporté : '+name);return true}catch(e){toast('Export impossible : '+(e.message||e),true);return false}}
+ if(!ROWS.length){toast("Aucun match à sauvegarder pour l'instant.",true);return false}
+ try{const o={format:SAUV,v:1,date:new Date().toISOString(),app:typeof APP_VERSION!=='undefined'?APP_VERSION:'',eleve:{nom:ME.nom,prenom:ME.prenom,classe:ME.classe||''},
+   lignes:ROWS,reglages:{cfg:CFG,code:R_.signe(CFG)},avatar:ls.get(avKey())||'pixel'};
+  const name=[fileSafe(ME.nom).toUpperCase(),fileSafe(ME.prenom),fileSafe(ME.classe)].filter(Boolean).join('_')+'_BallStar_'+stamp().date+'.json';
+  await enregistrerFichier(new Blob([JSON.stringify(o)],{type:'application/json'}),name);try{ls.set('BALLSTAR_DERNIERE_SAUVEGARDE',String(Date.now()))}catch(e){}
+  toast('💾 Progression sauvegardée : '+name);return true}catch(e){toast('Sauvegarde impossible : '+(e.message||e),true);return false}}
 $('#bExport').onclick=exporter;
 
-/* ───────── Importer une sauvegarde : fichier .xlsx (Ball Star ou MesAppsEPS Élève) ou sauvegarde complète .json du portail ─────────
+/* ───────── Restaurer une sauvegarde : progression Ball Star (.json), sauvegarde complète du portail (.json) ou fichier .xlsx ─────────
    Seuls les matchs Ball Star sont repris ; ils s'ajoutent à l'historique sans doublon (la version corrigée la plus récente l'emporte). */
 const COLS_ID=['nom','prenom','nele','classe'];
 async function lireSauvegarde(f){
- if(/\.json$/i.test(f.name)){let o;try{o=JSON.parse(await f.text())}catch(e){throw new Error("ce fichier .json est illisible")}
-  const L=o&&o.format==='EPSEleves-sauvegarde-complete'&&Array.isArray(o.eleves)?o.eleves:null;if(!L)throw new Error("ce fichier .json n'est pas une sauvegarde de MesAppsEPS Élève");
+ const debut=new Uint8Array(await f.slice(0,2).arrayBuffer());const zip=debut[0]===0x50&&debut[1]===0x4B; /* .xlsx = archive ZIP « PK » */
+ if(!zip){let o;try{o=JSON.parse(await f.text())}catch(e){throw new Error("ce fichier n'est ni une sauvegarde Ball Star (.json) ni un fichier .xlsx")}
+  if(o&&o.format===SAUV&&Array.isArray(o.lignes))return{nom:(o.eleve||{}).nom||'',prenom:(o.eleve||{}).prenom||'',classe:(o.eleve||{}).classe||'',rows:o.lignes,autres:0,reglages:o.reglages,avatar:o.avatar,date:o.date};
+  const L=o&&o.format==='EPSEleves-sauvegarde-complete'&&Array.isArray(o.eleves)?o.eleves:null;if(!L)throw new Error("ce fichier .json n'est pas une sauvegarde Ball Star");
   const cur=(()=>{try{return(o.stockage||{}).EPS_ELEVE_COURANT}catch(e){return null}})();
   const E=L.filter(e=>((e.ext||{})[APP_ID]||{}).lignes&&e.ext[APP_ID].lignes.length);if(!E.length)throw new Error('cette sauvegarde ne contient aucun match Ball Star');
   const e=E.find(x=>x.id===cur)||E[0];return{nom:e.nom,prenom:e.prenom,classe:e.classe||'',rows:e.ext[APP_ID].lignes,autres:E.length-1}}
@@ -360,10 +368,12 @@ $('#bkFile').onchange=async e=>{const f=e.target.files[0];e.target.value='';if(!
   if(!v)return;if(v==='lui'){await ELEVE.definir({nom:s.nom,prenom:s.prenom,classe:s.classe});await reload()}}
  const m=new Map(ROWS.map(r=>[BSQR.cle(r),r]));let n=0,maj=0;
  for(const r of s.rows){const k=BSQR.cle(r),o=m.get(k);if(!o){m.set(k,r);n++}else if(String(r['Modifié']||'')>String(o['Modifié']||'')){m.set(k,r);maj++}}
- if(!n&&!maj)return modal(`<h2>📂 Sauvegarde</h2><p>Tous les matchs de cette sauvegarde sont déjà dans ton historique.</p>`,[{t:'OK',v:1}]);
+ let regl=false;if(s.reglages&&s.reglages.cfg&&s.reglages.code===R_.signe(s.reglages.cfg)&&R_.isDefault(CFG)&&!R_.isDefault(s.reglages.cfg)){CFG=R_.clean(s.reglages.cfg);saveCfg();regl=true}
+ if(s.avatar&&AVATARS.some(a=>a.id===s.avatar))ls.set(avKey(),s.avatar);
+ if(!n&&!maj){if(regl){ST=state(ROWS);renderAll()}return modal(`<h2>📂 Sauvegarde</h2><p>Tous les matchs de cette sauvegarde sont déjà dans ton historique.${regl?' Les règles de ton professeur ont été reprises.':''}</p>`,[{t:'OK',v:1}])}
  const before=ST,L=[...m.values()].sort((a,b)=>(String(a.Date)+String(a.Heure||'')).localeCompare(String(b.Date)+String(b.Heure||'')));
  try{await EPS.setExt(APP_ID,ME.id,{lignes:L});await reload()}catch(x){return toast('Import impossible : '+(x.message||x),true)}
- await modal(`<h2>✅ Sauvegarde importée</h2><p>${n} match${n>1?'s':''} ajouté${n>1?'s':''}${maj?`, ${maj} mis à jour`:''} dans ton historique.</p>${s.autres?`<p class="mut">Le fichier contenait d'autres élèves : seuls les matchs de ${esc(qui)} ont été repris.</p>`:''}`,[{t:'OK',v:1}]);
+ await modal(`<h2>✅ Sauvegarde importée</h2><p>${n} match${n>1?'s':''} ajouté${n>1?'s':''}${maj?`, ${maj} mis à jour`:''} dans ton historique.${regl?' Les règles de ton professeur ont été reprises.':''}</p>${s.date?`<p class="mut">Sauvegarde du ${esc(new Date(s.date).toLocaleString('fr-FR'))}</p>`:''}${s.autres?`<p class="mut">Le fichier contenait d'autres élèves : seuls les matchs de ${esc(qui)} ont été repris.</p>`:''}`,[{t:'OK',v:1}]);
  go('vArene');const d=ST.xp-before.xp;if(d>0)celebrate(before,ST,d)};
 
 /* ───────── Bilan de séance → QR code pour le professeur (comme les autres applis) ─────────
@@ -385,8 +395,8 @@ $('#bQR').onclick=async()=>{if(!await needMe())return toast("Identifie-toi d'abo
  draw()};
 
 $('#bClear').onclick=async()=>{if(!ME)return toast("Aucune donnée : tu n'es pas identifié.",true);
- const v=await modal(`<h2>⚠️ Effacer Ball Star ?</h2><p>As-tu pensé à <b>exporter ta sauvegarde (.xlsx)</b> ? Effacer supprime définitivement tes matchs, ton XP et tes avatars Ball Star sur cet appareil.</p>`,
-  [{t:'⬇️ Exporter d\'abord',v:'exp'},{t:'Effacer',v:'del',cls:'r'},{t:'Annuler',v:'',cls:'g'}]);
+ const v=await modal(`<h2>⚠️ Effacer Ball Star ?</h2><p>As-tu pensé à <b>sauvegarder ta progression</b> ? Effacer supprime définitivement tes matchs, ton XP et tes avatars Ball Star sur cet appareil.</p>`,
+  [{t:'💾 Sauvegarder d\'abord',v:'exp'},{t:'Effacer',v:'del',cls:'r'},{t:'Annuler',v:'',cls:'g'}]);
  if(v==='exp'){await exporter();return}
  if(v==='del'){await ELEVE.effacerApp(APP_ID);ls.set(avKey(),'pixel');await reload();toast('Données Ball Star effacées')}};
 

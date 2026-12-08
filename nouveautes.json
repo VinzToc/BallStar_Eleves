@@ -1,5 +1,13 @@
 [
  {
+  "v": "2.7.0",
+  "date": "2026-12-08",
+  "items": [
+   "Bilan : « 💾 Sauvegarder ma progression » remplace l'export .xlsx. Le fichier .json garde tes matchs, tes matchs observés, ton avatar et les règles de ton professeur.",
+   "« 📂 Restaurer une sauvegarde » relit ce fichier (ou une sauvegarde du portail, ou un ancien fichier .xlsx), par exemple sur un nouvel appareil, sans doublon."
+  ]
+ },
+ {
   "v": "2.6.0",
   "date": "2026-12-08",
   "items": [
