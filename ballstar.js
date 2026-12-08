@@ -336,6 +336,36 @@ async function exporter(){if(!ME){toast("Identifie-toi d'abord.",true);return fa
   EPS.downloadXLSX(o,name);toast('Fichier exporté : '+name);return true}catch(e){toast('Export impossible : '+(e.message||e),true);return false}}
 $('#bExport').onclick=exporter;
 
+/* ───────── Importer une sauvegarde : fichier .xlsx (Ball Star ou MesAppsEPS Élève) ou sauvegarde complète .json du portail ─────────
+   Seuls les matchs Ball Star sont repris ; ils s'ajoutent à l'historique sans doublon (la version corrigée la plus récente l'emporte). */
+const COLS_ID=['nom','prenom','nele','classe'];
+async function lireSauvegarde(f){
+ if(/\.json$/i.test(f.name)){let o;try{o=JSON.parse(await f.text())}catch(e){throw new Error("ce fichier .json est illisible")}
+  const L=o&&o.format==='EPSEleves-sauvegarde-complete'&&Array.isArray(o.eleves)?o.eleves:null;if(!L)throw new Error("ce fichier .json n'est pas une sauvegarde de MesAppsEPS Élève");
+  const cur=(()=>{try{return(o.stockage||{}).EPS_ELEVE_COURANT}catch(e){return null}})();
+  const E=L.filter(e=>((e.ext||{})[APP_ID]||{}).lignes&&e.ext[APP_ID].lignes.length);if(!E.length)throw new Error('cette sauvegarde ne contient aucun match Ball Star');
+  const e=E.find(x=>x.id===cur)||E[0];return{nom:e.nom,prenom:e.prenom,classe:e.classe||'',rows:e.ext[APP_ID].lignes,autres:E.length-1}}
+ const sh=(await BSX.read(await f.arrayBuffer())).find(x=>R_.norm(x.name)===R_.norm(APP_ID));if(!sh||!sh.rows.length)throw new Error("ce fichier ne contient pas de feuille « ballstar »");
+ const h=Array.from(sh.rows[0]||[],v=>v==null?'':String(v)),ix=k=>h.findIndex(c=>R_.norm(c)===k);const iN=ix('nom'),iP=ix('prenom'),iC=ix('classe');
+ const par={};for(const r of sh.rows.slice(1)){if(!r)continue;const o={};h.forEach((c,i)=>{if(!c||COLS_ID.includes(R_.norm(c)))return;const v=r[i];if(v!==undefined&&v!==null&&v!=='')o[c]=typeof v==='string'?v.trim():v});
+  if(!o.Date)continue;const k=[iN>=0?r[iN]:'',iP>=0?r[iP]:'',iC>=0?r[iC]:''].map(v=>String(v??'').trim()).join('|');(par[k]=par[k]||[]).push(o)}
+ const K=Object.keys(par);if(!K.length)throw new Error('aucun match dans ce fichier');
+ const k=K.find(x=>{const [n,p]=x.split('|');return ME&&isMe(p+n)})||K[0],[nom,prenom,classe]=k.split('|');return{nom,prenom,classe,rows:par[k],autres:K.length-1}}
+$('#bkFile').onchange=async e=>{const f=e.target.files[0];e.target.value='';if(!f)return;let s;
+ try{s=await lireSauvegarde(f)}catch(x){return toast('Sauvegarde non reconnue : '+(x.message||x),true)}
+ const qui=`${s.prenom} ${String(s.nom||'').toUpperCase()}`.trim()+(s.classe?' · '+s.classe:'');
+ if(!ME){if(!s.nom||!s.prenom)return toast("Identifie-toi d'abord.",true);await ELEVE.definir({nom:s.nom,prenom:s.prenom,classe:s.classe});await reload()}
+ else if(s.nom&&s.prenom&&!isMe(s.prenom+s.nom)){const v=await modal(`<h2>⚠️ Autre élève ?</h2><p>Cette sauvegarde est au nom de <b>${esc(qui)}</b>, mais tu es identifié comme <b>${esc(meName())}</b>.</p>`,
+   [{t:'Importer dans ma fiche',v:'moi'},{t:`Passer sur ${esc(s.prenom)}`,v:'lui',cls:'g'},{t:'Annuler',v:'',cls:'g'}]);
+  if(!v)return;if(v==='lui'){await ELEVE.definir({nom:s.nom,prenom:s.prenom,classe:s.classe});await reload()}}
+ const m=new Map(ROWS.map(r=>[BSQR.cle(r),r]));let n=0,maj=0;
+ for(const r of s.rows){const k=BSQR.cle(r),o=m.get(k);if(!o){m.set(k,r);n++}else if(String(r['Modifié']||'')>String(o['Modifié']||'')){m.set(k,r);maj++}}
+ if(!n&&!maj)return modal(`<h2>📂 Sauvegarde</h2><p>Tous les matchs de cette sauvegarde sont déjà dans ton historique.</p>`,[{t:'OK',v:1}]);
+ const before=ST,L=[...m.values()].sort((a,b)=>(String(a.Date)+String(a.Heure||'')).localeCompare(String(b.Date)+String(b.Heure||'')));
+ try{await EPS.setExt(APP_ID,ME.id,{lignes:L});await reload()}catch(x){return toast('Import impossible : '+(x.message||x),true)}
+ await modal(`<h2>✅ Sauvegarde importée</h2><p>${n} match${n>1?'s':''} ajouté${n>1?'s':''}${maj?`, ${maj} mis à jour`:''} dans ton historique.</p>${s.autres?`<p class="mut">Le fichier contenait d'autres élèves : seuls les matchs de ${esc(qui)} ont été repris.</p>`:''}`,[{t:'OK',v:1}]);
+ go('vArene');const d=ST.xp-before.xp;if(d>0)celebrate(before,ST,d)};
+
 /* ───────── Bilan de séance → QR code pour le professeur (comme les autres applis) ─────────
    Matchs et matchs observés d'une date ; plusieurs QR peu denses si la séance est chargée. L'XP est recalculée chez le prof. */
 function qrSVGbilan(t){qrcode.stringToBytes=qrcode.stringToBytesFuncs['UTF-8'];const q=qrcode(0,'L');q.addData(t,'Byte');q.make();return q.createSvgTag({cellSize:8,margin:4,scalable:true})}

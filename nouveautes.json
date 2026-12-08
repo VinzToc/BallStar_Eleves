@@ -1,5 +1,12 @@
 [
  {
+  "v": "2.6.0",
+  "date": "2026-12-08",
+  "items": [
+   "Bilan → « 📂 Importer une sauvegarde » : reprend tes matchs depuis un fichier .xlsx (Ball Star ou MesAppsEPS Élève) ou depuis la sauvegarde complète .json du portail, sans doublon."
+  ]
+ },
+ {
   "v": "2.5.0",
   "date": "2026-12-08",
   "items": [

@@ -90,3 +90,9 @@ Dans `apps.json` du dépôt `MesAppsEPS_Eleve`, ajouter (et copier `icons/icon-1
 - Match joué (saisi après coup ou reçu par QR) : « ✏️ Modifier » (Arène ou Bilan) → adversaire, score, bonus validés ; l'XP est recalculée, la ligne est marquée « corrigé » (colonne « Modifié »).
 - Match observé : « 🔴 Rouvrir » remet l'écran du direct avec le score et les bonus enregistrés ; « Fin du match » enregistre la correction (même identifiant de match) et réaffiche le QR. « 📱 QR code » le repropose sans rien changer.
 - Un joueur qui rescanne le QR d'un match corrigé voit « avant / maintenant » et met à jour son match.
+
+## Importer une sauvegarde (v2.6)
+Bilan → « 📂 Importer une sauvegarde (.xlsx ou .json) » :
+- `.xlsx` : fichier exporté par Ball Star (`NOM_Prenom_Classe_BallStar.xlsx`) ou fichier complet de MesAppsEPS Élève (feuille « ballstar ») ;
+- `.json` : sauvegarde complète du portail MesAppsEPS Élève (format `EPSEleves-sauvegarde-complete`).
+Seuls les matchs Ball Star sont repris, ajoutés à l'historique sans doublon (la version corrigée la plus récente l'emporte). Si personne n'est identifié, l'élève de la sauvegarde l'est ; si c'est un autre élève, l'appli demande : importer dans ma fiche ou passer sur cet élève.
