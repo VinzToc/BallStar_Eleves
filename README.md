@@ -85,3 +85,8 @@ Dans `apps.json` du dépôt `MesAppsEPS_Eleve`, ajouter (et copier `icons/icon-1
 - **Réglages du prof → élève** : Arène → « 📥 Importer les règles du prof » → « 📷 Scanner le QR du prof » (caméra, photo ou code collé). QR « EPS-BS1 » : seules les différences avec les réglages par défaut voyagent. Le fichier .xlsx reste possible.
 - **Bilan de séance → prof** : Bilan → « 📱 Envoyer mon bilan au prof (QR code) ». QR « EPS-BB1 » : matchs et matchs observés de la date choisie, découpés en plusieurs QR peu denses (≈ 57×57 modules au plus) si la séance est chargée ; code texte à copier si le prof n'a pas de caméra. L'XP n'est pas transmise : le prof la recalcule.
 - Fichiers : `bs-qr.js` (identique dans BallStar_Prof), `lib/qr-tools.js` (outil QR commun aux applis EPS).
+
+## Corriger un match terminé (v2.5)
+- Match joué (saisi après coup ou reçu par QR) : « ✏️ Modifier » (Arène ou Bilan) → adversaire, score, bonus validés ; l'XP est recalculée, la ligne est marquée « corrigé » (colonne « Modifié »).
+- Match observé : « 🔴 Rouvrir » remet l'écran du direct avec le score et les bonus enregistrés ; « Fin du match » enregistre la correction (même identifiant de match) et réaffiche le QR. « 📱 QR code » le repropose sans rien changer.
+- Un joueur qui rescanne le QR d'un match corrigé voit « avant / maintenant » et met à jour son match.

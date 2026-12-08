@@ -274,3 +274,7 @@ input[type=number]{-moz-appearance:textfield;appearance:textfield}
 .qr-ov{z-index:60!important}.qr-box{background:var(--panel2,#2f1670)!important;color:var(--tx,#f6f0ff)!important;border:3px solid var(--y,#ffe14a)}
 .qr-box h3{font-family:var(--fd)!important;font-weight:400!important;color:var(--y)}
 .qr-box textarea{background:#0006;color:var(--tx);border:2px solid var(--line);border-radius:12px;padding:8px;font:inherit}
+
+/* v2.5 : corriger / rouvrir un match */
+.m .acts{display:flex;gap:4px;justify-content:flex-end;flex-wrap:wrap;margin-top:3px}
+.m .acts .qr,.m .acts .del{margin-top:0}

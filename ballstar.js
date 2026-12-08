@@ -47,12 +47,13 @@ function confetti(box){const c=document.createElement('div');c.className='confet
 function xpInfo(){const s=CFG.seuils,l=ST.lvl;if(l>=3)return{pct:100,txt:`${ST.xp} XP`,next:'Niveau maximum atteint : tu es une Star ⭐'};
  const a=N(s[l]),b=N(s[l+1]);return{pct:Math.max(2,Math.min(100,(ST.xp-a)/(b-a)*100)),txt:`${ST.xp} / ${b} XP`,next:`Encore ${b-ST.xp} XP pour passer ${NIVEAUX[l+1].nom}`}}
 function obsItem(r,del){const act=ACTS.find(a=>a.n===r['Activité'])||{e:'🎮'};
- return `<div class="m obs"><span class="e" aria-hidden="true">👀</span><div class="t"><b>Observateur · ${esc(r['Joueur A'])} vs ${esc(r['Joueur B'])}</b><small>${esc(fmtDate(r.Date))} · ${act.e} ${esc(r['Activité']||'')} · ${N(r['Bonus A validés'])+N(r['Bonus B validés'])} bonus notés</small></div>
- <div class="x"><span class="sc">${N(r['Score A'])} – ${N(r['Score B'])}</span><span class="xp">+${N(r['XP gagnée'])} XP</span>${del?`<br><button class="qr" data-qr="${esc(r['ID match'])}">📱 QR code</button> <button class="del" data-del="${esc(r.Date)}|${esc(r.Heure||'')}|">🗑️</button>`:''}</div></div>`}
+ return `<div class="m obs"><span class="e" aria-hidden="true">👀</span><div class="t"><b>Observateur · ${esc(r['Joueur A'])} vs ${esc(r['Joueur B'])}</b><small>${esc(fmtDate(r.Date))} · ${act.e} ${esc(r['Activité']||'')} · ${N(r['Bonus A validés'])+N(r['Bonus B validés'])} bonus notés${r['Modifié']?' · ✏️ corrigé':''}</small></div>
+ <div class="x"><span class="sc">${N(r['Score A'])} – ${N(r['Score B'])}</span><span class="xp">+${N(r['XP gagnée'])} XP</span><span class="acts"><button class="qr" data-reo="${esc(rk(r))}" title="Rouvrir le match en direct pour corriger">🔴 Rouvrir</button><button class="qr" data-qr="${esc(r['ID match'])}">📱 QR code</button>${del?`<button class="del" data-del="${esc(r.Date)}|${esc(r.Heure||'')}|" title="Supprimer">🗑️</button>`:''}</span></div></div>`}
+const rk=r=>`${r.Type||''}|${r.Date}|${r.Heure||''}`;
 function matchItem(r,del){if(R_.isObsRow(r))return obsItem(r,del);const win=isWin(r),act=ACTS.find(a=>a.n===r['Activité'])||{e:'🎮'};
  return `<div class="m ${win?'win':r['Résultat']==='Défaite'?'loss':''}"><span class="e" aria-hidden="true">${act.e}</span>
- <div class="t"><b>vs ${esc(r.Adversaire||'?')}</b><small>${esc(fmtDate(r.Date))} · ${esc(r['Résultat'])}${r.Observable?` · 🎯 ${nbObs(r)} × ${esc(r.Observable)}`:''}${r.Observateur?` · 👀 observé par ${esc(r.Observateur)}`:''}</small></div>
- <div class="x"><span class="sc">${N(r['Mon score'])} – ${N(r['Score adversaire'])}</span><span class="xp">+${N(r['XP gagnée'])} XP</span>${del?`<br><button class="del" data-del="${esc(r.Date)}|${esc(r.Heure||'')}|${esc(r.Adversaire||'')}">🗑️ supprimer</button>`:''}</div></div>`}
+ <div class="t"><b>vs ${esc(r.Adversaire||'?')}</b><small>${esc(fmtDate(r.Date))} · ${esc(r['Résultat'])}${r.Observable?` · 🎯 ${nbObs(r)} × ${esc(r.Observable)}`:''}${r.Observateur?` · 👀 observé par ${esc(r.Observateur)}`:''}${r['Modifié']?' · ✏️ corrigé':''}</small></div>
+ <div class="x"><span class="sc">${N(r['Mon score'])} – ${N(r['Score adversaire'])}</span><span class="xp">+${N(r['XP gagnée'])} XP</span><span class="acts"><button class="qr" data-edit="${esc(rk(r))}" title="Corriger ce match">✏️ Modifier</button>${del?`<button class="del" data-del="${esc(r.Date)}|${esc(r.Heure||'')}|${esc(r.Adversaire||'')}" title="Supprimer">🗑️</button>`:''}</span></div></div>`}
 const fmtDate=d=>{const m=/^(\d{4})-(\d\d)-(\d\d)$/.exec(String(d||''));return m?`${m[3]}/${m[2]}/${m[1]}`:String(d||'')};
 function renderArene(){const a=activeAvatar(),x=xpInfo();
  $('#hero').innerHTML=`<div class="pic" data-go="vAvatars" title="Changer d'avatar">${avatarSVG(a,{k:'h',stars:starsOf(a)})}</div>
@@ -164,6 +165,7 @@ const cnt=b=>Math.min(b,CFG.xp.maxObs);
 const obsXPlive=L=>CFG.xp.obsMatch+CFG.xp.obsBonus*(cnt(L.p[0].b)+cnt(L.p[1].b));
 const pXP=(L,i)=>calcXP(CFG,L.p[i].s,L.p[1-i].s,L.p[i].b);
 function renderLive(bump){if(!LIVE)return;const L=LIVE,a=activeAvatar();
+ $('#lQuit').textContent=L.reo?'✖ Annuler les corrections':'✖ Abandonner le direct';$('#vLive .onair').textContent=L.reo?'✏️ CORRECTION':'● EN DIRECT';
  const act=ACTS.find(z=>z.n===L.act)||{e:'🎮'};$('#lAct').textContent=`${act.e} ${L.act}`;
  $('#lAva').innerHTML=avatarSVG(a,{k:'lv',stars:starsOf(a)});$('#lName').textContent=`${ME?ME.prenom:''} observe`;
  $('#lObsRule').textContent=`+${CFG.xp.obsMatch} XP le match · +${CFG.xp.obsBonus} XP par bonus noté`;
@@ -186,20 +188,23 @@ $$('#vLive [data-minus]').forEach(b=>b.onclick=()=>{if(!LIVE)return;const i=+b.d
 $('#lUndo').onclick=()=>{if(!LIVE||!LIVE.hist.length)return toast('Rien à annuler.');const t=LIVE.hist.pop(),i=+t[1];
  if(t[0]==='s')LIVE.p[i].s--;else LIVE.p[i].b--;saveLive();renderLive(t[0]==='b');toast(t[0]==='b'?`Dernier bonus de ${LIVE.p[i].n} annulé`:`Dernier point de ${LIVE.p[i].n} annulé`)};
 function closeLive(){LIVE=null;saveLive();keepAwake(false);document.body.classList.remove('live')}
-$('#lQuit').onclick=async()=>{const v=await modal('<h2>Abandonner le direct ?</h2><p>Le match observé ne sera pas enregistré : personne ne gagne d\'XP.</p>',[{t:'Abandonner',v:1,cls:'r'},{t:'Continuer le match',v:0,cls:'g'}]);
- if(v){closeLive();go('vMatch');setMode()}};
+$('#lQuit').onclick=async()=>{const reo=LIVE&&LIVE.reo;const v=await modal(reo?'<h2>Annuler les corrections ?</h2><p>Le match garde le score et les bonus enregistrés avant.</p>':'<h2>Abandonner le direct ?</h2><p>Le match observé ne sera pas enregistré : personne ne gagne d\'XP.</p>',[{t:reo?'Annuler les corrections':'Abandonner',v:1,cls:'r'},{t:reo?'Continuer à corriger':'Continuer le match',v:0,cls:'g'}]);
+ if(v){closeLive();if(reo){go('vBilan')}else{go('vMatch');setMode()}}};
 $('#lEnd').onclick=async()=>{const L=LIVE;if(!L)return;const [A,B]=L.p;if(!A.s&&!B.s)return toast('Le score est encore 0 – 0.',true);
  const v=await modal(`<h2>🏁 Fin du match ?</h2><p style="font-family:var(--fd);font-size:1.8rem;margin:6px 0">${A.s} – ${B.s}</p><p>${esc(A.n)} contre ${esc(B.n)}<br>Bonus BallStar : ${A.b} pour ${esc(A.n)}, ${B.b} pour ${esc(B.n)}</p>`,[{t:'Valider le match',v:1},{t:'Continuer',v:0,cls:'g'}]);
  if(!v)return;
  const w=A.s===B.s?null:(A.s>B.s?0:1);
  if(w!=null){const x=pXP(L,w);fly(`+${x.victoire+x.ecart} XP`,`Victoire de ${L.p[w].n}`);$('#lX'+w).textContent='+'+x.total;await wait(1400)}
- const st=stamp(),before=ST,oxp=obsXPlive(L),xpCum=before.xp+oxp;
+ const old=L.reo?ROWS.find(x=>rk(x)===L.reo):null;
+ const st=old?{date:old.Date,heure:old.Heure}:stamp(),before=ST,oxp=obsXPlive(L),xpCum=before.xp-(old?N(old['XP gagnée']):0)+oxp;
  const row={Type:'Observation',Date:st.date,Heure:st.heure,'ID match':L.id,'Activité':L.act,
   'Joueur A':A.n,'Joueur B':B.n,'Score A':A.s,'Score B':B.s,'Bonus A':A.obs,'Bonus B':B.obs,'Bonus A validés':A.b,'Bonus B validés':B.b,
   Saisie:'Observateur','XP gagnée':oxp,'XP cumulée':xpCum,Niveau:NIVEAUX[levelOf(xpCum)].nom,'Réglages':R_.codeCourt(CFG)};
- try{const ok=await ELEVE.enregistrer(APP_ID,row);if(!ok)throw new Error('élève non identifié')}catch(e){toast("Le match n'a pas pu être enregistré. Le direct reste ouvert.",true);return}
- closeLive();await reload();go('vArene');fly(`+${oxp} XP`,'Observateur');await wait(1300);
- await showQR(row);celebrate(before,ST,oxp,true)};
+ if(old)row['Modifié']=horodate();
+ try{if(old)await remplacerLigne(old,row);else{const ok=await ELEVE.enregistrer(APP_ID,row);if(!ok)throw new Error('élève non identifié')}}catch(e){toast("Le match n'a pas pu être enregistré. Le direct reste ouvert.",true);return}
+ const gain=oxp-(old?N(old['XP gagnée']):0);
+ closeLive();await reload();go('vArene');if(gain||!old){fly(`${gain>=0?'+':''}${gain} XP`,old?'Correction':'Observateur');await wait(1300)}else toast('Match corrigé ✔');
+ await showQR(row,!!old);if(gain>0)celebrate(before,ST,gain,true)};
 function resumeLive(){if(LIVE||!ME)return;try{const o=JSON.parse(ls.get(LIVE_KEY())||'null');if(o&&o.p){LIVE=o;openLive(false);toast('Direct en cours repris')}}catch(e){}}
 
 /* ───────── QR code du match observé ───────── */
@@ -207,9 +212,9 @@ function codeOf(row){return R_.encodeMatch({id:row['ID match'],d:row.Date,h:Stri
  p:[[row['Joueur A'],N(row['Score A']),row['Bonus A']||'',N(row['Bonus A validés'])],[row['Joueur B'],N(row['Score B']),row['Bonus B']||'',N(row['Bonus B validés'])]]},CFG)}
 /* Marge blanche de 4 modules (norme QR) : indispensable pour les lecteurs anciens. */
 function qrSVG(text){qrcode.stringToBytes=qrcode.stringToBytesFuncs['UTF-8'];const q=qrcode(0,'M');q.addData(text,'Byte');q.make();return q.createSvgTag({cellSize:8,margin:4,scalable:true})}
-function showQR(row){const code=codeOf(row);
+function showQR(row,corrige){const code=codeOf(row);
  const P=[['A','B'],['B','A']].map(([a,b])=>({n:row['Joueur '+a],x:calcXP(CFG,row['Score '+a],row['Score '+b],row['Bonus '+a+' validés'])}));
- return modal(`<h2>📱 QR code du match</h2><p style="margin:2px 0">${esc(row['Joueur A'])} ${N(row['Score A'])} – ${N(row['Score B'])} ${esc(row['Joueur B'])}</p>
+ return modal(`<h2>📱 QR code du match</h2>${corrige||row['Modifié']?'<p class="tag wa" style="margin:2px 0 6px">✏️ Match corrigé : les joueurs qui avaient déjà scanné peuvent le rescanner pour mettre leur match à jour.</p>':''}<p style="margin:2px 0">${esc(row['Joueur A'])} ${N(row['Score A'])} – ${N(row['Score B'])} ${esc(row['Joueur B'])}</p>
  <div class="qrbox">${qrSVG(code)}</div>
  <p class="mut">Chaque joueur ouvre Ball Star : <b>Arène → 📷 Scanner un match observé</b>. Le match s'ajoute à son historique.</p><p class="mut" style="font-size:.78rem">💡 Lecture difficile ? Monte la luminosité de ton écran au maximum et éloigne un peu les téléphones.</p>
  <div class="qrsum">${P.map(p=>`<div>${esc(p.n)}<b>+${p.x.total} XP</b></div>`).join('')}</div>
@@ -237,7 +242,14 @@ $('#qrPhoto').onchange=async e=>{const f=e.target.files[0];e.target.value='';if(
   if(!r)throw new Error('aucun QR code trouvé sur la photo');importMatch(codeFrom(r.data))}catch(x){toast('Photo illisible : '+(x.message||x),true)}};
 async function importMatch(code){if(/^EPS-BS1/.test(String(code||'').trim()))return reglagesRecus(code);let m;try{m=R_.decodeMatch(code,CFG)}catch(x){return toast('QR code refusé : '+x.message,true)}
  if(!await needMe())return toast("Identifie-toi pour récupérer ton match.",true);
- if(ROWS.some(r=>r['ID match']===m.id))return toast('Ce match est déjà dans ton historique.',true);
+ const ex=ROWS.find(r=>r['ID match']===m.id&&!R_.isObsRow(r));
+ if(ex){const P=m.p.find(p=>R_.norm(p[0])!==R_.norm(ex.Adversaire))||m.p[0],O=m.p.find(p=>p!==P)||m.p[1];
+  if(N(ex['Mon score'])===P[1]&&N(ex['Score adversaire'])===O[1]&&nbObs(ex)===P[3])return toast('Ce match est déjà dans ton historique.',true);
+  const v=await modal(`<h2>✏️ Match corrigé</h2><p>L'observateur a corrigé ce match.</p><p style="font-family:var(--fd);font-size:1.3rem">Avant : ${N(ex['Mon score'])} – ${N(ex['Score adversaire'])} · 🎯${nbObs(ex)}<br>Maintenant : ${P[1]} – ${O[1]} · 🎯${P[3]}</p>`,[{t:'Mettre à jour',v:1},{t:'Annuler',v:0,cls:'g'}]);if(!v)return;
+  const x=calcXP(CFG,P[1],O[1],P[3]),before=ST;
+  await remplacerLigne(ex,{...ex,'Mon score':P[1],'Score adversaire':O[1],'Résultat':x.win?'Victoire':x.nul?'Égalité':'Défaite','Écart':x.diff,'Observables validés':P[3],'Observable réussi':P[3]>0?'Oui':'Non',
+   'XP match':x.match,'XP victoire':x.victoire,'XP écart':x.ecart,'XP bonus':x.bonus,'XP gagnée':x.total,'Modifié':horodate()});
+  const d=x.total-N(ex['XP gagnée']);toast('Match mis à jour ✔');if(d)fly(`${d>0?'+':''}${d} XP`,'Correction');if(d>0)celebrate(before,ST,d,true);return}
  if(isMe(m.o))return toast("Tu étais l'observateur de ce match : il est déjà dans ton historique.",true);
  const cand=[0,1].filter(i=>isMe(m.p[i][0])||R_.norm(m.p[i][0])===R_.norm(ME.prenom));
  const v=await modal(`<h2>📥 Match observé</h2><p style="font-family:var(--fd);font-size:1.4rem;margin:6px 0">${esc(m.p[0][0])} ${m.p[0][1]} – ${m.p[1][1]} ${esc(m.p[1][0])}</p>
@@ -283,7 +295,12 @@ const ob=$('#bObsv');if(ob)ob.innerHTML=ST.O.length?`👀 ${ST.O.length} match${
  const ok=Object.entries(obs).sort((a,b)=>b[1].n-a[1].n);
  $('#bObs').innerHTML=ok.length?`<table><thead><tr><th>Bonus BallStar</th><th style="text-align:right">Matchs</th><th style="text-align:right">Validés</th><th style="text-align:right">Moyenne</th></tr></thead><tbody>${ok.map(([k,v])=>`<tr><td>${esc(k)}</td><td class="n">${v.n}</td><td class="n">${v.ok}</td><td class="n"><span class="pct">${(v.ok/v.n).toFixed(1).replace('.',',')}</span></td></tr>`).join('')}</tbody></table>`:`<div class="empty">Pas encore de bonus BallStar.</div>`;
  $('#bHist').innerHTML=ST.T.length?[...ST.T].reverse().map(r=>matchItem(r,true)).join(''):`<div class="empty">Ton historique apparaîtra ici.</div>`}
-$('#bHist').addEventListener('click',async e=>{const q=e.target.closest('[data-qr]');if(q){const r=ROWS.find(x=>x['ID match']===q.dataset.qr&&R_.isObsRow(x));if(r)showQR(r);return}
+/* Boutons des matchs (Arène et Bilan) : QR code, rouvrir un match observé, modifier un match joué */
+async function actionsMatch(e){const q=e.target.closest('[data-qr]');if(q){const r=ROWS.find(x=>x['ID match']===q.dataset.qr&&R_.isObsRow(x));if(r)showQR(r);return true}
+ const o=e.target.closest('[data-reo]');if(o){const r=ROWS.find(x=>rk(x)===o.dataset.reo);if(r)rouvrirObservation(r);return true}
+ const m=e.target.closest('[data-edit]');if(m){const r=ROWS.find(x=>rk(x)===m.dataset.edit);if(r)modifierMatch(r);return true}return false}
+$('#lastMatchs').addEventListener('click',actionsMatch);
+$('#bHist').addEventListener('click',async e=>{if(await actionsMatch(e))return;
  const b=e.target.closest('[data-del]');if(!b||!ME)return;
  const [d,h,a]=b.dataset.del.split('|');
  const v=await modal(`<h2>Supprimer ce match ?</h2><p>Match du ${esc(fmtDate(d))}${a?' contre '+esc(a):' (observateur)'}. L'XP de ce match sera retirée.</p>`,[{t:'Supprimer',v:1,cls:'r'},{t:'Annuler',v:0,cls:'g'}]);if(!v)return;
@@ -292,6 +309,26 @@ $('#bHist').addEventListener('click',async e=>{const q=e.target.closest('[data-q
  if(rest.length)await EPS.setExt(APP_ID,ME.id,{lignes:rest});else await ELEVE.effacerApp(APP_ID);
  await reload();toast('Match supprimé')});
 
+const horodate=()=>{const t=stamp();return t.date+' '+t.heure};
+async function remplacerLigne(old,neu){const i=ROWS.indexOf(old);if(i<0)throw new Error('match introuvable');const L=ROWS.slice();L[i]=neu;await EPS.setExt(APP_ID,ME.id,{lignes:L});await reload()}
+/* Corriger un match joué (saisi après coup ou reçu par QR) : score, bonus, adversaire. L'XP est recalculée. */
+async function modifierMatch(r){if(!ME)return;const val={adv:r.Adversaire||'',me:N(r['Mon score']),ad:N(r['Score adversaire']),n:nbObs(r)};
+ const p=modal(`<h2>✏️ Modifier le match</h2><p class="mut" style="margin:0 0 8px">${esc(fmtDate(r.Date))} · ${esc(r['Activité']||'')}${r.Observateur?` · observé par ${esc(r.Observateur)}`:''}</p>
+  <div style="text-align:left"><label class="f" for="eAdv">Adversaire</label><input type="text" id="eAdv" maxlength="60" value="${esc(val.adv)}">
+  <div class="grid3" style="grid-template-columns:1fr 1fr 1fr;gap:8px"><label class="f">Mon score<input type="number" id="eMe" min="0" max="999" inputmode="numeric" value="${val.me}"></label><label class="f">Adversaire<input type="number" id="eAd" min="0" max="999" inputmode="numeric" value="${val.ad}"></label><label class="f">Bonus validés<input type="number" id="eN" min="0" max="99" inputmode="numeric" value="${val.n}"></label></div>
+  <p class="prev" id="ePrev" style="margin-top:10px"></p></div>`,[{t:'💾 Enregistrer',v:'ok'},{t:'Annuler',v:'',cls:'g'}]);
+ const prev=()=>{val.adv=$('#eAdv').value.trim();val.me=Math.max(0,Math.round(N($('#eMe').value)));val.ad=Math.max(0,Math.round(N($('#eAd').value)));val.n=Math.max(0,Math.min(99,Math.round(N($('#eN').value))));
+  const x=calcXP(CFG,val.me,val.ad,val.n),d=x.total-N(r['XP gagnée']);$('#ePrev').innerHTML=`<div>XP du match<span>+${x.total} XP${d?` (${d>0?'+':''}${d})`:''}</span></div>`};
+ ['#eAdv','#eMe','#eAd','#eN'].forEach(k=>$(k).addEventListener('input',prev));prev();
+ if(await p!=='ok')return;if(!val.adv)return toast("Indique le nom de l'adversaire.",true);if(!val.me&&!val.ad)return toast('Le score ne peut pas être 0 – 0.',true);
+ const x=calcXP(CFG,val.me,val.ad,val.n),before=ST,neu={...r,Adversaire:val.adv,'Mon score':val.me,'Score adversaire':val.ad,'Résultat':x.win?'Victoire':x.nul?'Égalité':'Défaite','Écart':x.diff,
+  'Observables validés':val.n,'Observable réussi':val.n>0?'Oui':'Non','XP match':x.match,'XP victoire':x.victoire,'XP écart':x.ecart,'XP bonus':x.bonus,'XP gagnée':x.total,'Modifié':horodate()};
+ try{await remplacerLigne(r,neu)}catch(e){return toast('Modification impossible : '+(e.message||e),true)}
+ const d=x.total-N(r['XP gagnée']);toast('Match corrigé ✔');if(d)fly(`${d>0?'+':''}${d} XP`,'Correction');if(d>0)celebrate(before,ST,d,true)}
+/* Rouvrir un match observé : l'écran du direct revient avec le score et les bonus enregistrés, pour corriger puis reproposer le QR code. */
+function rouvrirObservation(r){if(!ME)return;if(LIVE)return toast('Un direct est déjà en cours.',true);
+ LIVE={id:r['ID match'],act:r['Activité'],p:[['A','B'],['B','A']].map(([a])=>({n:r['Joueur '+a],obs:r['Bonus '+a]||'',src:'Observateur',s:N(r['Score '+a]),b:N(r['Bonus '+a+' validés'])})),hist:[],t:Date.now(),reo:rk(r)};
+ saveLive();openLive(false);toast('Match rouvert : corrige le score ou les bonus, puis « Fin du match ».')}
 async function exporter(){if(!ME){toast("Identifie-toi d'abord.",true);return false}
  if(!ROWS.length){toast("Aucun match à exporter pour l'instant.",true);return false}
  try{const o=await EPS.exportXLSX({ids:[ME.id],apps:[APP_ID],sansEleves:true});
