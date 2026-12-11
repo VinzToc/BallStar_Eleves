@@ -380,17 +380,18 @@ $('#bkFile').onchange=async e=>{const f=e.target.files[0];e.target.value='';if(!
    Matchs et matchs observés d'une date ; plusieurs QR peu denses si la séance est chargée. L'XP est recalculée chez le prof. */
 function qrSVGbilan(t){qrcode.stringToBytes=qrcode.stringToBytesFuncs['UTF-8'];const q=qrcode(0,'L');q.addData(t,'Byte');q.make();return q.createSvgTag({cellSize:8,margin:4,scalable:true})}
 $('#bQR').onclick=async()=>{if(!await needMe())return toast("Identifie-toi d'abord.",true);const D=BSQR.dates(ROWS);if(!D.length)return toast("Aucun match à envoyer pour l'instant.",true);
- let date=D[0],parts=[],i=0;const m=$('#modal');
- const draw=()=>{parts=BSQR.encoderBilan(ME,date,ROWS,CFG);i=Math.min(i,parts.length-1);const t=parts[i],n=ROWS.filter(r=>String(r.Date)===date).length,code=QRT.pack(t);
+ let date=D[0],anim=null;const m=$('#modal');
+ /* Bilan complet en un seul texte : s'il est long, une suite de petits QR défile automatiquement (le prof les recompose tout seul) */
+ const draw=()=>{anim&&anim.stop();const parts=BSQR.encoderBilan(ME,date,ROWS,CFG,{tout:1}),t=parts[0],n=ROWS.filter(r=>String(r.Date)===date).length,code=QRT.pack(t);
   m.innerHTML=`<div class="modal"><div class="mbox qrbil"><h2>📱 Mon bilan</h2><p style="margin:2px 0">${esc(meName())}${ME.classe?' · '+esc(ME.classe):''}</p>
    <label class="f" for="bqD" style="text-align:left">Séance</label><select id="bqD">${D.map(d=>`<option value="${d}" ${d===date?'selected':''}>${esc(fmtDate(d))}${d===D[0]?' (la plus récente)':''}</option>`).join('')}</select>
    <p class="mut" style="margin:8px 0 0">${n} ligne${n>1?'s':''} (matchs joués et observés) · montre ce QR à ton professeur.</p>
-   <div class="qrbox">${qrSVGbilan(t)}</div>
-   ${parts.length>1?`<p style="font-weight:900;margin:4px 0">QR ${i+1} / ${parts.length}</p><div class="row"><button class="btn g" data-b="prev" ${i?'':'disabled'}>◀ Précédent</button><button class="btn" data-b="next" ${i<parts.length-1?'':'disabled'}>Suivant ▶</button></div>`:''}
+   <div class="qrbox"></div>
    <details style="text-align:left;margin-top:8px"><summary>Code texte (si le professeur n'a pas de caméra)</summary><div class="qrcode-txt">${esc(code)}</div><button class="btn g" data-b="copy" style="margin-top:6px">Copier le code</button></details>
    <div class="row" style="margin-top:12px"><button class="btn g" data-b="close">Fermer</button></div></div></div>`;
-  $('#bqD').onchange=e=>{date=e.target.value;i=0;draw()};
-  m.querySelectorAll('[data-b]').forEach(b=>b.onclick=async()=>{const k=b.dataset.b;if(k==='close')m.innerHTML='';if(k==='prev'){i--;draw()}if(k==='next'){i++;draw()}
+  anim=QRT.mount(m.querySelector('.qrbox'),t,{taille:230,ms:1000});
+  $('#bqD').onchange=e=>{date=e.target.value;draw()};
+  m.querySelectorAll('[data-b]').forEach(b=>b.onclick=async()=>{const k=b.dataset.b;if(k==='close'){anim&&anim.stop();m.innerHTML=''}
    if(k==='copy'){try{await navigator.clipboard.writeText(code);b.textContent='✅ Copié'}catch(x){b.textContent='Copie impossible : sélectionne le code'}}})};
  draw()};
 

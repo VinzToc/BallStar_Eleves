@@ -1,78 +1,85 @@
 [
- {
-  "v": "2.7.0",
-  "date": "2026-12-08",
-  "items": [
-   "Bilan : « 💾 Sauvegarder ma progression » remplace l'export .xlsx. Le fichier .json garde tes matchs, tes matchs observés, ton avatar et les règles de ton professeur.",
-   "« 📂 Restaurer une sauvegarde » relit ce fichier (ou une sauvegarde du portail, ou un ancien fichier .xlsx), par exemple sur un nouvel appareil, sans doublon."
-  ]
- },
- {
-  "v": "2.6.0",
-  "date": "2026-12-08",
-  "items": [
-   "Bilan → « 📂 Importer une sauvegarde » : reprend tes matchs depuis un fichier .xlsx (Ball Star ou MesAppsEPS Élève) ou depuis la sauvegarde complète .json du portail, sans doublon."
-  ]
- },
- {
-  "v": "2.5.0",
-  "date": "2026-12-08",
-  "items": [
-   "Rouvrir un match terminé : « ✏️ Modifier » sur un match joué (score, adversaire, bonus ; l'XP est recalculée), « 🔴 Rouvrir » sur un match observé (l'écran du direct revient avec le score pour corriger) et « 📱 QR code » pour le reproposer aux joueurs.",
-   "Un joueur qui rescanne le QR d'un match corrigé met à jour son match (sans doublon)."
-  ]
- },
- {
-  "v": "2.4.2",
-  "date": "2026-12-06",
-  "items": [
-   "Les boutons « Retour vers MesAppsEPS » et « Import des élèves » sont maintenant intégrés à l'en-tête de l'application, aux couleurs de l'application (plus de bandeau supplémentaire)."
-  ]
- },
- {
-  "v": "2.4.1",
-  "date": "2026-12-06",
-  "items": [
-   "Nouveau bandeau en haut de l'écran : « Retour vers MesAppsEPS Élève »."
-  ]
- },
- {
-  "v": "2.4.0",
-  "date": "2026-12-05",
-  "items": [
-   "Bilan → « 📱 Envoyer mon bilan au prof (QR code) » : choisis la séance, montre le QR à ton professeur (plusieurs QR peu denses si la séance est chargée, code texte à copier sinon).",
-   "Arène → « 📥 Importer les règles du prof » : scanne le QR code de ton professeur (ou utilise toujours le fichier .xlsx)."
-  ]
- },
- {
-  "v": "2.3.9",
-  "date": "2026-11-30",
-  "items": [
-   "Le portail des élèves s'appelle désormais « MesAppsEPS Élève » (textes de l'application mis à jour)."
-  ]
- },
- {
-  "v": "2.3.8",
-  "date": "2026-11-30",
-  "items": [
-   "Nouvelle carte « Installer l'appli sur cet appareil » : installation en un geste (Chrome, Edge, Android) ou rappel des étapes sur iPhone / iPad. « Plus tard » la masque 7 jours."
-  ]
- },
- {
-  "v": "2.3.7",
-  "date": "2026-11-27",
-  "items": [
-   "Module de données élèves (eps-core) harmonisé en version 2.7 : import des classes, groupes et fichiers Excel plus fiables."
-  ]
- },
- {
-  "v": "2.3.2",
-  "date": "2026-11-23",
-  "items": [
-   "Cette fenêtre « Nouveautés » s'affiche désormais à chaque mise à jour de l'application.",
-   "Lien vers l'application NEO Pocket (à la place de l'envoi vers Nuage).",
-   "Fichier de réglages reconnu entre versions, mise à jour immédiate des applis.",
-   "En-tête modernisé : titre aux couleurs du logo et nom officiel de l'application."
-  ]
- }
+  {
+    "v": "2.7.1",
+    "date": "2026-12-11",
+    "items": [
+      "Bilan pour le professeur : le QR code est maintenant unique ; s'il est long, une suite de petits QR défile automatiquement (pause / suivant possibles) et le professeur les recompose tout seul."
+    ]
+  },
+  {
+    "v": "2.7.0",
+    "date": "2026-12-08",
+    "items": [
+      "Bilan : « 💾 Sauvegarder ma progression » remplace l'export .xlsx. Le fichier .json garde tes matchs, tes matchs observés, ton avatar et les règles de ton professeur.",
+      "« 📂 Restaurer une sauvegarde » relit ce fichier (ou une sauvegarde du portail, ou un ancien fichier .xlsx), par exemple sur un nouvel appareil, sans doublon."
+    ]
+  },
+  {
+    "v": "2.6.0",
+    "date": "2026-12-08",
+    "items": [
+      "Bilan → « 📂 Importer une sauvegarde » : reprend tes matchs depuis un fichier .xlsx (Ball Star ou MesAppsEPS Élève) ou depuis la sauvegarde complète .json du portail, sans doublon."
+    ]
+  },
+  {
+    "v": "2.5.0",
+    "date": "2026-12-08",
+    "items": [
+      "Rouvrir un match terminé : « ✏️ Modifier » sur un match joué (score, adversaire, bonus ; l'XP est recalculée), « 🔴 Rouvrir » sur un match observé (l'écran du direct revient avec le score pour corriger) et « 📱 QR code » pour le reproposer aux joueurs.",
+      "Un joueur qui rescanne le QR d'un match corrigé met à jour son match (sans doublon)."
+    ]
+  },
+  {
+    "v": "2.4.2",
+    "date": "2026-12-06",
+    "items": [
+      "Les boutons « Retour vers MesAppsEPS » et « Import des élèves » sont maintenant intégrés à l'en-tête de l'application, aux couleurs de l'application (plus de bandeau supplémentaire)."
+    ]
+  },
+  {
+    "v": "2.4.1",
+    "date": "2026-12-06",
+    "items": [
+      "Nouveau bandeau en haut de l'écran : « Retour vers MesAppsEPS Élève »."
+    ]
+  },
+  {
+    "v": "2.4.0",
+    "date": "2026-12-05",
+    "items": [
+      "Bilan → « 📱 Envoyer mon bilan au prof (QR code) » : choisis la séance, montre le QR à ton professeur (plusieurs QR peu denses si la séance est chargée, code texte à copier sinon).",
+      "Arène → « 📥 Importer les règles du prof » : scanne le QR code de ton professeur (ou utilise toujours le fichier .xlsx)."
+    ]
+  },
+  {
+    "v": "2.3.9",
+    "date": "2026-11-30",
+    "items": [
+      "Le portail des élèves s'appelle désormais « MesAppsEPS Élève » (textes de l'application mis à jour)."
+    ]
+  },
+  {
+    "v": "2.3.8",
+    "date": "2026-11-30",
+    "items": [
+      "Nouvelle carte « Installer l'appli sur cet appareil » : installation en un geste (Chrome, Edge, Android) ou rappel des étapes sur iPhone / iPad. « Plus tard » la masque 7 jours."
+    ]
+  },
+  {
+    "v": "2.3.7",
+    "date": "2026-11-27",
+    "items": [
+      "Module de données élèves (eps-core) harmonisé en version 2.7 : import des classes, groupes et fichiers Excel plus fiables."
+    ]
+  },
+  {
+    "v": "2.3.2",
+    "date": "2026-11-23",
+    "items": [
+      "Cette fenêtre « Nouveautés » s'affiche désormais à chaque mise à jour de l'application.",
+      "Lien vers l'application NEO Pocket (à la place de l'envoi vers Nuage).",
+      "Fichier de réglages reconnu entre versions, mise à jour immédiate des applis.",
+      "En-tête modernisé : titre aux couleurs du logo et nom officiel de l'application."
+    ]
+  }
 ]
