@@ -278,3 +278,18 @@ input[type=number]{-moz-appearance:textfield;appearance:textfield}
 /* v2.5 : corriger / rouvrir un match */
 .m .acts{display:flex;gap:4px;justify-content:flex-end;flex-wrap:wrap;margin-top:3px}
 .m .acts .qr,.m .acts .del{margin-top:0}
+
+/* v2.8 : match au temps (minuteur / chronomètre) */
+.durs{display:flex;flex-wrap:wrap;gap:6px}
+.durs button{border:2px solid var(--line);background:#0004;border-radius:12px;padding:7px 10px;font-weight:800;cursor:pointer;font-size:.85rem}
+.durs button.on{border-color:var(--y);background:#ffe14a22;color:var(--y)}
+.chrono{background:#0007;border:3px solid var(--line);border-radius:20px;padding:10px 12px;text-align:center;margin-bottom:12px}
+.chrono.run{border-color:var(--ok);box-shadow:0 0 18px #3dffa033}
+.chrono.fini{border-color:var(--ko);animation:alerte .8s ease-in-out infinite alternate}
+@keyframes alerte{to{box-shadow:0 0 26px #ff5c7aaa}}
+.chl{font-size:.75rem;font-weight:900;letter-spacing:.08em;text-transform:uppercase;color:var(--mut)}
+.cht{font-family:var(--fd);font-size:clamp(3rem,16vw,4.6rem);line-height:1.05;font-variant-numeric:tabular-nums;color:var(--tx)}
+.chrono.run .cht{color:var(--ok)}.chrono.fini .cht{color:var(--ko)}
+.chf{font-weight:900;color:var(--ko);font-size:1.1rem}
+.chb{justify-content:center;margin-top:6px}.chb .btn{padding:9px 14px;font-size:.88rem}
+#liveChrono .chrono{margin:12px 0 0}

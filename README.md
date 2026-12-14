@@ -101,3 +101,6 @@ Seuls les matchs Ball Star sont repris, ajoutés à l'historique sans doublon (l
 - « 💾 Sauvegarder ma progression » remplace l'export .xlsx : fichier `NOM_Prenom_Classe_BallStar_AAAA-MM-JJ.json` (format `BallStar-progression` : matchs et matchs observés, règles du prof signées, avatar choisi). Sur iPhone / iPad (appli installée), passe par la feuille de partage.
 - « 📂 Restaurer une sauvegarde » : relit ce fichier (reconnu par son contenu, même si son nom a changé), la sauvegarde complète du portail (.json) ou un ancien fichier .xlsx ; ajout sans doublon ; les règles du prof sont reprises si l'appareil est encore sur les règles par défaut.
 - Pour le professeur : bilan par QR code. Les matchs restent aussi enregistrés dans la base du portail MesAppsEPS Élève (son export .xlsx est inchangé).
+
+## Match au temps (v2.8)
+Nouveau match → « Format du match » : 🎯 Au score ou ⏱️ Au temps. Au temps : ⏳ minuteur (1 à 20 min ; il sonne, vibre et affiche « Temps écoulé ! ») ou ⏱️ chronomètre. Le chrono s'affiche dans « Après le match » (saisie) et sur l'écran du direct (observateur), avec Démarrer / Pause / Remettre à zéro ; il continue après un rechargement. En direct, la fin du minuteur propose « 🏁 Fin du match ». Colonnes enregistrées : Format, Chrono, Durée prévue (min), Temps joué.
