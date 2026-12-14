@@ -74,7 +74,38 @@ function defiItem(d){const a=AVATARS.find(x=>x.defi===d.id),max=d.etoiles>=3;
  <small class="pal">${d.paliers.map((n,i)=>`<span class="${d.etoiles>i?'on':''}">${'★'.repeat(i+1)} ${n}</span>`).join('')}<span class="cur">${Math.min(d.v,d.cible)} / ${d.cible}</span></small></div></div>`}
 
 /* ───────── Match ───────── */
-const F={act:null,nObs:0,obsSel:'',mode:'post',ob:['','']};
+const F={act:null,nObs:0,obsSel:'',mode:'post',ob:['',''],fmt:'score',chr:'down',dur:5};
+/* ───────── Match au temps : minuteur (compte à rebours) ou chronomètre ─────────
+   État {mode:'down'|'up', dur:secondes, acc:ms déjà écoulées, since:horodatage de départ ou null}. Il survit à un rechargement. */
+const DUREES=[1,2,3,4,5,6,8,10,12,15,20];
+const chrEcoule=c=>c.acc+(c.since?Date.now()-c.since:0);
+const mmss=ms=>{const t=Math.max(0,Math.round(ms/1000));return`${String(Math.floor(t/60)).padStart(2,'0')}:${String(t%60).padStart(2,'0')}`};
+const chrAff=c=>c.mode==='down'?mmss(c.dur*1000-chrEcoule(c)):mmss(chrEcoule(c));
+let audioCtx=null;function bip(n){try{audioCtx=audioCtx||new (window.AudioContext||window.webkitAudioContext)();for(let i=0;i<n;i++){const o=audioCtx.createOscillator(),g=audioCtx.createGain(),t=audioCtx.currentTime+i*.35;
+ o.type='square';o.frequency.value=i%2?660:880;g.gain.setValueAtTime(.0001,t);g.gain.exponentialRampToValueAtTime(.35,t+.02);g.gain.exponentialRampToValueAtTime(.0001,t+.28);o.connect(g).connect(audioCtx.destination);o.start(t);o.stop(t+.3)}}catch(e){}
+ try{navigator.vibrate&&navigator.vibrate([300,120,300,120,500])}catch(e){}}
+/* Affiche un chrono dans `el` ; save() mémorise l'état ; fin() est appelé quand le minuteur arrive à zéro. */
+function chronoUI(el,c,save,fin){if(el._tk)clearInterval(el._tk);let tk=null;
+ const draw=()=>{const done=c.mode==='down'&&chrEcoule(c)>=c.dur*1000,run=!!c.since;
+  el.innerHTML=`<div class="chrono ${done?'fini':''} ${run?'run':''}"><div class="chl">${c.mode==='down'?'⏳ Minuteur · '+mmss(c.dur*1000):'⏱️ Chronomètre'}</div><div class="cht" aria-live="off">${done?'00:00':chrAff(c)}</div>
+   ${done?'<div class="chf">⏰ Temps écoulé !</div>':''}<div class="row chb"><button type="button" class="btn ${run?'g':''}" data-ch="go" ${done?'disabled':''}>${done?'⏰ Terminé':run?'⏸ Pause':chrEcoule(c)?'▶️ Reprendre':'▶️ Démarrer'}</button><button type="button" class="btn g" data-ch="raz">↺ Remettre à zéro</button></div></div>`;
+  el.querySelector('[data-ch=go]').onclick=()=>{if(done)return;bip(0);if(c.since){c.acc=chrEcoule(c);c.since=null}else c.since=Date.now();save();draw();keepAwake(!!c.since||!!LIVE)};
+  el.querySelector('[data-ch=raz]').onclick=()=>{c.acc=0;c.since=null;c.sonne=false;save();draw()}};
+ const tick=()=>{if(!el.isConnected||el.hidden){clearInterval(tk);tk=null;return}
+  if(c.since&&c.mode==='down'&&chrEcoule(c)>=c.dur*1000){c.acc=c.dur*1000;c.since=null;save();draw();if(!c.sonne){c.sonne=true;save();bip(6);fin&&fin()}return}
+  const t=el.querySelector('.cht');if(t&&c.since)t.textContent=chrAff(c)};
+ draw();tk=el._tk=setInterval(tick,250);return{draw}}
+function renderFmt(){$$('#mFmt button').forEach(b=>b.classList.toggle('on',b.dataset.f===F.fmt));$('#fmtTemps').hidden=F.fmt!=='temps';
+ $$('#mChr button').forEach(b=>b.classList.toggle('on',b.dataset.c===F.chr));$('#durZone').hidden=F.chr!=='down';
+ $('#mDur').innerHTML=DUREES.map(d=>`<button type="button" class="${d===F.dur?'on':''}" data-d="${d}">${d} min</button>`).join('');
+ $('#chrNote').textContent=F.chr==='down'?`Le minuteur sonne au bout de ${F.dur} min${F.mode==='live'?' : tu pourras alors terminer le match.':'.'}`:'Le chronomètre mesure la durée du match.';
+ const pc=$('#postChrono');pc.hidden=!(F.mode==='post'&&F.fmt==='temps');
+ if(!pc.hidden){if(!F.c||F.c.mode!==F.chr||(F.chr==='down'&&F.c.dur!==F.dur*60&&!chrEcoule(F.c)))F.c={mode:F.chr,dur:F.dur*60,acc:0,since:null};
+  if(F.chr==='down')F.c.dur=F.c.dur||F.dur*60;chronoUI(pc,F.c,()=>{},()=>toast('⏰ Temps écoulé : entre le score du match.'))}}
+$('#mFmt').onclick=e=>{const b=e.target.closest('[data-f]');if(!b)return;F.fmt=b.dataset.f;renderFmt()};
+$('#mChr').onclick=e=>{const b=e.target.closest('[data-c]');if(!b)return;F.chr=b.dataset.c;F.c=null;renderFmt()};
+$('#mDur').onclick=e=>{const b=e.target.closest('[data-d]');if(!b)return;F.dur=+b.dataset.d;F.c=null;renderFmt()};
+const fmtChamps=c=>F.fmt==='temps'&&c?{Format:'Au temps',Chrono:c.mode==='down'?'Minuteur':'Chronomètre',...(c.mode==='down'?{'Durée prévue (min)':Math.round(c.dur/60)}:{}),'Temps joué':mmss(chrEcoule(c))}:{Format:'Au score'};
 function lastAct(){const r=ST.R[ST.R.length-1];return r&&ACTS.some(a=>a.n===r['Activité'])?r['Activité']:ACTS[0].n}
 function renderMatchForm(){if(!F.act)F.act=lastAct();
  $('#mAct').innerHTML=ACTS.map(a=>`<button type="button" class="chip ${a.n===F.act?'on':''}" data-act="${esc(a.n)}"><span class="e">${a.e}</span>${esc(a.n)}</button>`).join('');
@@ -112,7 +143,7 @@ $$('[data-o]').forEach(b=>b.onclick=()=>{F.nObs=Math.max(0,Math.min(99,F.nObs+N(
 $('#nObs').addEventListener('input',()=>{F.nObs=Math.max(0,Math.min(99,Math.round(N($('#nObs').value))));preview()});
 $('#mMode').onclick=e=>{const b=e.target.closest('[data-m]');if(!b)return;F.mode=b.dataset.m;setMode()};
 function setMode(){$$('#mMode button').forEach(b=>b.classList.toggle('on',b.dataset.m===F.mode));
- $('#postZone').hidden=F.mode!=='post';$('#liveZone').hidden=F.mode!=='live';$('#postSetup').hidden=F.mode!=='post';$('#liveSetup').hidden=F.mode!=='live';$('#mErr').textContent='';
+ renderFmt();$('#postZone').hidden=F.mode!=='post';$('#liveZone').hidden=F.mode!=='live';$('#postSetup').hidden=F.mode!=='post';$('#liveSetup').hidden=F.mode!=='live';$('#mErr').textContent='';
  const st=$$('#vMatch .step');if(st[1])st[1].innerHTML=`<i>2</i> ${F.mode==='live'?'Pendant le match':'Après le match'}`;if(st[0])st[0].innerHTML=`<i>1</i> ${F.mode==='live'?'Le match que tu observes':'Avant le match'}`}
 
 /* Enregistre un match (saisi après coup ou en direct) puis lance les animations. */
@@ -132,7 +163,7 @@ function checkPrep(){const adv=$('#mAdv').value.trim(),o=curObs();
 $('#mSave').onclick=async()=>{$('#mErr').textContent='';const pr=checkPrep();if(!pr)return;const s=scores();
  if(s.me===0&&s.adv===0)return errM('Entre le score du match.');
  if(!await needMe())return errM("Identifie-toi pour enregistrer ton match.");
- const r=await saveMatch({act:F.act,adv:pr.adv,me:s.me,ad:s.adv,nObs:F.nObs,obs:pr.o.txt,src:pr.o.src,saisie:'Après le match'});if(!r)return;
+ const r=await saveMatch({act:F.act,adv:pr.adv,me:s.me,ad:s.adv,nObs:F.nObs,obs:pr.o.txt,src:pr.o.src,saisie:'Après le match',extra:fmtChamps(F.c)});if(!r)return;F.c=null;
  $('#sMe').value=0;$('#sAdv').value=0;$('#mAdv').value='';F.nObs=0;
  go('vArene');celebrate(r.before,ST,r.x.total)};
 
@@ -158,8 +189,9 @@ $('#lStart').onclick=async()=>{$('#mErr').textContent='';
  if(!await needMe())return errM("Identifie-toi (l'observateur) avant de lancer le direct.");
  if(n.some(isMe))return errM("L'observateur ne peut pas être l'un des joueurs : observe un match entre deux camarades.");
  if(o.some(x=>!x.txt))return errM('Choisis le bonus BallStar de chaque joueur.');
- LIVE={id:newId(),act:F.act,p:n.map((nm,i)=>({n:nm,obs:o[i].txt,src:o[i].src,s:0,b:0})),hist:[],t:Date.now()};saveLive();openLive(true)};
+ LIVE={id:newId(),act:F.act,p:n.map((nm,i)=>({n:nm,obs:o[i].txt,src:o[i].src,s:0,b:0})),hist:[],t:Date.now(),fmt:F.fmt,c:F.fmt==='temps'?{mode:F.chr,dur:F.dur*60,acc:0,since:null}:null};saveLive();openLive(true)};
 function openLive(first){document.body.classList.add('live');go('vLive');renderLive();keepAwake(true);
+ const lc=$('#liveChrono');lc.hidden=!(LIVE&&LIVE.c);if(LIVE&&LIVE.c)chronoUI(lc,LIVE.c,saveLive,async()=>{if(!LIVE)return;const v=await modal('<h2>⏰ Temps écoulé !</h2><p>Le minuteur est arrivé à zéro. Termine le match pour enregistrer le score.</p>',[{t:'🏁 Fin du match',v:1},{t:'Continuer',v:0,cls:'g'}]);if(v)$('#lEnd').click()});
  if(first)setTimeout(()=>fly(`+${CFG.xp.obsMatch} XP`,'Match observé'),350)}
 const cnt=b=>Math.min(b,CFG.xp.maxObs);
 const obsXPlive=L=>CFG.xp.obsMatch+CFG.xp.obsBonus*(cnt(L.p[0].b)+cnt(L.p[1].b));
@@ -191,7 +223,8 @@ function closeLive(){LIVE=null;saveLive();keepAwake(false);document.body.classLi
 $('#lQuit').onclick=async()=>{const reo=LIVE&&LIVE.reo;const v=await modal(reo?'<h2>Annuler les corrections ?</h2><p>Le match garde le score et les bonus enregistrés avant.</p>':'<h2>Abandonner le direct ?</h2><p>Le match observé ne sera pas enregistré : personne ne gagne d\'XP.</p>',[{t:reo?'Annuler les corrections':'Abandonner',v:1,cls:'r'},{t:reo?'Continuer à corriger':'Continuer le match',v:0,cls:'g'}]);
  if(v){closeLive();if(reo){go('vBilan')}else{go('vMatch');setMode()}}};
 $('#lEnd').onclick=async()=>{const L=LIVE;if(!L)return;const [A,B]=L.p;if(!A.s&&!B.s)return toast('Le score est encore 0 – 0.',true);
- const v=await modal(`<h2>🏁 Fin du match ?</h2><p style="font-family:var(--fd);font-size:1.8rem;margin:6px 0">${A.s} – ${B.s}</p><p>${esc(A.n)} contre ${esc(B.n)}<br>Bonus BallStar : ${A.b} pour ${esc(A.n)}, ${B.b} pour ${esc(B.n)}</p>`,[{t:'Valider le match',v:1},{t:'Continuer',v:0,cls:'g'}]);
+ if(L.c&&L.c.since){L.c.acc=chrEcoule(L.c);L.c.since=null;saveLive()}
+ const v=await modal(`<h2>🏁 Fin du match ?</h2>${L.c?`<p class="mut" style="margin:0">⏱️ Temps joué : ${mmss(chrEcoule(L.c))}</p>`:''}<p style="font-family:var(--fd);font-size:1.8rem;margin:6px 0">${A.s} – ${B.s}</p><p>${esc(A.n)} contre ${esc(B.n)}<br>Bonus BallStar : ${A.b} pour ${esc(A.n)}, ${B.b} pour ${esc(B.n)}</p>`,[{t:'Valider le match',v:1},{t:'Continuer',v:0,cls:'g'}]);
  if(!v)return;
  const w=A.s===B.s?null:(A.s>B.s?0:1);
  if(w!=null){const x=pXP(L,w);fly(`+${x.victoire+x.ecart} XP`,`Victoire de ${L.p[w].n}`);$('#lX'+w).textContent='+'+x.total;await wait(1400)}
@@ -199,7 +232,7 @@ $('#lEnd').onclick=async()=>{const L=LIVE;if(!L)return;const [A,B]=L.p;if(!A.s&&
  const st=old?{date:old.Date,heure:old.Heure}:stamp(),before=ST,oxp=obsXPlive(L),xpCum=before.xp-(old?N(old['XP gagnée']):0)+oxp;
  const row={Type:'Observation',Date:st.date,Heure:st.heure,'ID match':L.id,'Activité':L.act,
   'Joueur A':A.n,'Joueur B':B.n,'Score A':A.s,'Score B':B.s,'Bonus A':A.obs,'Bonus B':B.obs,'Bonus A validés':A.b,'Bonus B validés':B.b,
-  Saisie:'Observateur','XP gagnée':oxp,'XP cumulée':xpCum,Niveau:NIVEAUX[levelOf(xpCum)].nom,'Réglages':R_.codeCourt(CFG)};
+  Saisie:'Observateur',...(L.c?{Format:'Au temps',Chrono:L.c.mode==='down'?'Minuteur':'Chronomètre',...(L.c.mode==='down'?{'Durée prévue (min)':Math.round(L.c.dur/60)}:{}),'Temps joué':mmss(chrEcoule(L.c))}:(old&&old.Format?{}:{Format:'Au score'})),'XP gagnée':oxp,'XP cumulée':xpCum,Niveau:NIVEAUX[levelOf(xpCum)].nom,'Réglages':R_.codeCourt(CFG)};
  if(old)row['Modifié']=horodate();
  try{if(old)await remplacerLigne(old,row);else{const ok=await ELEVE.enregistrer(APP_ID,row);if(!ok)throw new Error('élève non identifié')}}catch(e){toast("Le match n'a pas pu être enregistré. Le direct reste ouvert.",true);return}
  const gain=oxp-(old?N(old['XP gagnée']):0);

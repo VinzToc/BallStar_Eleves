@@ -45,6 +45,13 @@
   <div class="step"><i>1</i> Avant le match</div>
   <h3 style="margin-top:0">Activité</h3>
   <div class="chips" id="mAct"></div>
+  <h3>Format du match</h3>
+  <div class="seg" id="mFmt"><button type="button" data-f="score" class="on">🎯 Au score</button><button type="button" data-f="temps">⏱️ Au temps</button></div>
+  <div id="fmtTemps" hidden>
+   <div class="seg" id="mChr" style="margin-top:8px"><button type="button" data-c="down" class="on">⏳ Minuteur</button><button type="button" data-c="up">⏱️ Chronomètre</button></div>
+   <div id="durZone"><p class="mut" style="margin:8px 0 4px">Durée du match</p><div class="durs" id="mDur"></div></div>
+   <p class="mut" id="chrNote" style="margin:6px 0 0"></p>
+  </div>
   <div id="postSetup">
   <label class="f" for="mAdv">Mon adversaire (nom, prénom)</label>
   <input type="text" id="mAdv" list="advList" autocomplete="off" maxlength="60" placeholder="ex. Léa MARTIN">
@@ -61,6 +68,7 @@
  <div class="card">
   <div class="step"><i>2</i> Après le match</div>
   <div id="postZone">
+  <div id="postChrono" hidden></div>
   <div class="score">
    <div class="sbox me"><div class="lb">Moi</div><div class="ctl"><button type="button" data-s="me" data-d="-1" aria-label="Retirer un point">−</button><input type="number" id="sMe" min="0" max="999" value="0" inputmode="numeric" aria-label="Mon score"><button type="button" data-s="me" data-d="1" aria-label="Ajouter un point">+</button></div></div>
    <div class="vs">VS</div>
@@ -85,6 +93,7 @@
   <div class="lhead"><span class="onair">● EN DIRECT</span><span id="lAct" class="mut"></span></div>
   <div class="lwho"><span class="mini" id="lAva"></span><div><b>👀 <span id="lName"></span></b><small id="lObsRule"></small></div>
    <div class="lxp"><b id="lXP">+0</b><span>XP observateur</span></div></div>
+  <div id="liveChrono" hidden></div>
   <div class="lduo">
    <div class="lp"><div class="lpn" id="lN0"></div><div class="lpx"><b id="lX0">+0</b> XP</div>
     <button type="button" class="lpt" data-pt="0"><span class="pts" id="lS0">0</span><span class="tap">+1 point</span></button><button type="button" class="minus" data-minus="0">−1</button>
