@@ -74,10 +74,13 @@ function defiItem(d){const a=AVATARS.find(x=>x.defi===d.id),max=d.etoiles>=3;
  <small class="pal">${d.paliers.map((n,i)=>`<span class="${d.etoiles>i?'on':''}">${'★'.repeat(i+1)} ${n}</span>`).join('')}<span class="cur">${Math.min(d.v,d.cible)} / ${d.cible}</span></small></div></div>`}
 
 /* ───────── Match ───────── */
-const F={act:null,nObs:0,obsSel:'',mode:'post',ob:['',''],fmt:'score',chr:'down',dur:5};
-/* ───────── Match au temps : minuteur (compte à rebours) ou chronomètre ─────────
-   État {mode:'down'|'up', dur:secondes, acc:ms déjà écoulées, since:horodatage de départ ou null}. Il survit à un rechargement. */
-const DUREES=[1,2,3,4,5,6,8,10,12,15,20];
+const F={act:null,nObs:0,obsSel:'',mode:'post',ob:['',''],fmt:'score',dur:Math.min(5400,Math.max(10,parseInt(ls.get('BS_FMT_DUR'))||300)),cible:Math.min(99,Math.max(0,parseInt(ls.get('BS_FMT_CIBLE'))||0))};
+/* ───────── Match au temps : minuteur (compte à rebours) à durée programmable ─────────
+   v2.9 : plus de chronomètre ; durée libre (min + s, 10 s à 90 min) ; au score : score à atteindre (vide = libre).
+   État {mode:'down', dur:secondes, acc:ms déjà écoulées, since:horodatage de départ ou null}. Il survit à un rechargement.
+   (mode 'up' reste lu pour un direct commencé avec une version précédente.) */
+const durTxt=d=>{const m=Math.floor(d/60),x=d%60;return(m?m+' min':'')+(x?(m?' ':'')+x+' s':'')||'0 s'};
+const dureeMin=d=>Math.round(d/60*100)/100;
 const chrEcoule=c=>c.acc+(c.since?Date.now()-c.since:0);
 const mmss=ms=>{const t=Math.max(0,Math.round(ms/1000));return`${String(Math.floor(t/60)).padStart(2,'0')}:${String(t%60).padStart(2,'0')}`};
 const chrAff=c=>c.mode==='down'?mmss(c.dur*1000-chrEcoule(c)):mmss(chrEcoule(c));
@@ -95,17 +98,23 @@ function chronoUI(el,c,save,fin){if(el._tk)clearInterval(el._tk);let tk=null;
   if(c.since&&c.mode==='down'&&chrEcoule(c)>=c.dur*1000){c.acc=c.dur*1000;c.since=null;save();draw();if(!c.sonne){c.sonne=true;save();bip(6);fin&&fin()}return}
   const t=el.querySelector('.cht');if(t&&c.since)t.textContent=chrAff(c)};
  draw();tk=el._tk=setInterval(tick,250);return{draw}}
-function renderFmt(){$$('#mFmt button').forEach(b=>b.classList.toggle('on',b.dataset.f===F.fmt));$('#fmtTemps').hidden=F.fmt!=='temps';
- $$('#mChr button').forEach(b=>b.classList.toggle('on',b.dataset.c===F.chr));$('#durZone').hidden=F.chr!=='down';
- $('#mDur').innerHTML=DUREES.map(d=>`<button type="button" class="${d===F.dur?'on':''}" data-d="${d}">${d} min</button>`).join('');
- $('#chrNote').textContent=F.chr==='down'?`Le minuteur sonne au bout de ${F.dur} min${F.mode==='live'?' : tu pourras alors terminer le match.':'.'}`:'Le chronomètre mesure la durée du match.';
+function renderFmt(){$$('#mFmt button').forEach(b=>b.classList.toggle('on',b.dataset.f===F.fmt));$('#fmtTemps').hidden=F.fmt!=='temps';$('#fmtScore').hidden=F.fmt!=='score';
+ const mi=$('#mDurMin'),se=$('#mDurSec'),ci=$('#mCible'),ae=document.activeElement;
+ if(ae!==mi)mi.value=Math.floor(F.dur/60);if(ae!==se)se.value=String(F.dur%60).padStart(2,'0');if(ae!==ci)ci.value=F.cible||'';
+ $('#chrNote').textContent=`Le minuteur sonne au bout de ${durTxt(F.dur)}${F.mode==='live'?' : tu pourras alors terminer le match.':'.'}`;
+ $('#cibleNote').textContent=F.cible?`Le match se termine dès qu'un joueur atteint ${F.cible} point${F.cible>1?'s':''}${F.mode==='live'?' : on te proposera alors de le terminer.':'.'}`:'Laisse vide pour un match sans score à atteindre.';
  const pc=$('#postChrono');pc.hidden=!(F.mode==='post'&&F.fmt==='temps');
- if(!pc.hidden){if(!F.c||F.c.mode!==F.chr||(F.chr==='down'&&F.c.dur!==F.dur*60&&!chrEcoule(F.c)))F.c={mode:F.chr,dur:F.dur*60,acc:0,since:null};
-  if(F.chr==='down')F.c.dur=F.c.dur||F.dur*60;chronoUI(pc,F.c,()=>{},()=>toast('⏰ Temps écoulé : entre le score du match.'))}}
+ if(!pc.hidden){if(!F.c||(F.c.dur!==F.dur&&!chrEcoule(F.c)))F.c={mode:'down',dur:F.dur,acc:0,since:null};
+  chronoUI(pc,F.c,()=>{},()=>toast('⏰ Temps écoulé : entre le score du match.'))}}
+function setDur(d){F.dur=Math.min(5400,Math.max(10,Math.round(d)||10));ls.set('BS_FMT_DUR',String(F.dur));if(F.c&&!chrEcoule(F.c))F.c=null;renderFmt()}
+function setCible(c){c=Math.round(c)||0;F.cible=c<=0?0:Math.min(99,c);ls.set('BS_FMT_CIBLE',String(F.cible));renderFmt()}
 $('#mFmt').onclick=e=>{const b=e.target.closest('[data-f]');if(!b)return;F.fmt=b.dataset.f;renderFmt()};
-$('#mChr').onclick=e=>{const b=e.target.closest('[data-c]');if(!b)return;F.chr=b.dataset.c;F.c=null;renderFmt()};
-$('#mDur').onclick=e=>{const b=e.target.closest('[data-d]');if(!b)return;F.dur=+b.dataset.d;F.c=null;renderFmt()};
-const fmtChamps=c=>F.fmt==='temps'&&c?{Format:'Au temps',Chrono:c.mode==='down'?'Minuteur':'Chronomètre',...(c.mode==='down'?{'Durée prévue (min)':Math.round(c.dur/60)}:{}),'Temps joué':mmss(chrEcoule(c))}:{Format:'Au score'};
+$('#fmtTemps').onclick=e=>{const b=e.target.closest('[data-dd]');if(b)setDur(F.dur+ +b.dataset.dd)};
+$('#fmtScore').onclick=e=>{const b=e.target.closest('[data-dc]');if(b)setCible((F.cible||(+b.dataset.dc>0?0:1))+ +b.dataset.dc)};
+const lireDur=()=>setDur((parseInt($('#mDurMin').value)||0)*60+(parseInt($('#mDurSec').value)||0));
+$('#mDurMin').onchange=lireDur;$('#mDurSec').onchange=lireDur;
+$('#mCible').onchange=()=>setCible(parseInt($('#mCible').value)||0);
+const fmtChamps=c=>F.fmt==='temps'&&c?{Format:'Au temps',Chrono:'Minuteur','Durée prévue (min)':dureeMin(c.dur),'Temps joué':mmss(chrEcoule(c))}:{Format:'Au score',...(F.cible?{'Score à atteindre':F.cible}:{})};
 function lastAct(){const r=ST.R[ST.R.length-1];return r&&ACTS.some(a=>a.n===r['Activité'])?r['Activité']:ACTS[0].n}
 function renderMatchForm(){if(!F.act)F.act=lastAct();
  $('#mAct').innerHTML=ACTS.map(a=>`<button type="button" class="chip ${a.n===F.act?'on':''}" data-act="${esc(a.n)}"><span class="e">${a.e}</span>${esc(a.n)}</button>`).join('');
@@ -189,7 +198,7 @@ $('#lStart').onclick=async()=>{$('#mErr').textContent='';
  if(!await needMe())return errM("Identifie-toi (l'observateur) avant de lancer le direct.");
  if(n.some(isMe))return errM("L'observateur ne peut pas être l'un des joueurs : observe un match entre deux camarades.");
  if(o.some(x=>!x.txt))return errM('Choisis le bonus BallStar de chaque joueur.');
- LIVE={id:newId(),act:F.act,p:n.map((nm,i)=>({n:nm,obs:o[i].txt,src:o[i].src,s:0,b:0})),hist:[],t:Date.now(),fmt:F.fmt,c:F.fmt==='temps'?{mode:F.chr,dur:F.dur*60,acc:0,since:null}:null};saveLive();openLive(true)};
+ LIVE={id:newId(),act:F.act,p:n.map((nm,i)=>({n:nm,obs:o[i].txt,src:o[i].src,s:0,b:0})),hist:[],t:Date.now(),fmt:F.fmt,c:F.fmt==='temps'?{mode:'down',dur:F.dur,acc:0,since:null}:null,cible:F.fmt==='score'?F.cible:0};saveLive();openLive(true)};
 function openLive(first){document.body.classList.add('live');go('vLive');renderLive();keepAwake(true);
  const lc=$('#liveChrono');lc.hidden=!(LIVE&&LIVE.c);if(LIVE&&LIVE.c)chronoUI(lc,LIVE.c,saveLive,async()=>{if(!LIVE)return;const v=await modal('<h2>⏰ Temps écoulé !</h2><p>Le minuteur est arrivé à zéro. Termine le match pour enregistrer le score.</p>',[{t:'🏁 Fin du match',v:1},{t:'Continuer',v:0,cls:'g'}]);if(v)$('#lEnd').click()});
  if(first)setTimeout(()=>fly(`+${CFG.xp.obsMatch} XP`,'Match observé'),350)}
@@ -207,16 +216,18 @@ function renderLive(bump){if(!LIVE)return;const L=LIVE,a=activeAvatar();
   $('#lC'+i).textContent=`${P.b} réussi${P.b>1?'s':''} · ${cnt(P.b)}/${CFG.xp.maxObs} en XP`;
   $$('#vLive .lp')[i].classList.toggle('lead',P.s>L.p[1-i].s)});
  const [A,B]=L.p,lead=A.s===B.s?null:(A.s>B.s?A:B);
- $('#lHint').textContent=lead?`${lead.n} mène : la victoire lui rapporterait +${CFG.xp.victoire} XP`:`Égalité ${A.s} – ${B.s}`}
+ $('#lHint').textContent=(lead?`${lead.n} mène : la victoire lui rapporterait +${CFG.xp.victoire} XP`:`Égalité ${A.s} – ${B.s}`)+(L.cible?` · 🎯 en ${L.cible} point${L.cible>1?'s':''}`:'')}
 function act(t){if(!LIVE)return;const i=+t[1];LIVE.hist.push(t);
- if(t[0]==='s'){LIVE.p[i].s++;pop('#lS'+i)}
+ if(t[0]==='s'){LIVE.p[i].s++;pop('#lS'+i);if(LIVE.cible&&LIVE.p[i].s>=LIVE.cible&&!LIVE.cibleVue)setTimeout(cibleAtteinte,400,i)}
  else{LIVE.p[i].b++;const P=LIVE.p[i];
   if(P.b<=CFG.xp.maxObs)fly(`+${CFG.xp.bonus} XP`,`${P.n} · +${CFG.xp.obsBonus} pour toi`);else fly('Bonus !',`${P.n} : déjà ${CFG.xp.maxObs} comptés en XP`,'small')}
  saveLive();renderLive(t[0]==='b')}
+async function cibleAtteinte(i){if(!LIVE||LIVE.cibleVue)return;LIVE.cibleVue=true;saveLive();bip(3);
+ const v=await modal(`<h2>🏆 Score atteint !</h2><p>${esc(LIVE.p[i].n)} a atteint ${LIVE.cible} point${LIVE.cible>1?'s':''}. Termine le match pour l'enregistrer.</p>`,[{t:'🏁 Fin du match',v:1},{t:'Continuer',v:0,cls:'g'}]);if(v)$('#lEnd').click()}
 function pop(sel){const e=$(sel);e.classList.remove('pop');void e.offsetWidth;e.classList.add('pop')}
 $$('#vLive [data-pt]').forEach(b=>b.onclick=()=>act('s'+b.dataset.pt));
 $$('#vLive [data-bonus]').forEach(b=>b.onclick=()=>act('b'+b.dataset.bonus));
-$$('#vLive [data-minus]').forEach(b=>b.onclick=()=>{if(!LIVE)return;const i=+b.dataset.minus;if(LIVE.p[i].s>0){LIVE.p[i].s--;const k=LIVE.hist.lastIndexOf('s'+i);if(k>=0)LIVE.hist.splice(k,1)}saveLive();renderLive()});
+$$('#vLive [data-minus]').forEach(b=>b.onclick=()=>{if(!LIVE)return;const i=+b.dataset.minus;if(LIVE.p[i].s>0){LIVE.p[i].s--;if(LIVE.cibleVue&&Math.max(LIVE.p[0].s,LIVE.p[1].s)<LIVE.cible)LIVE.cibleVue=false;const k=LIVE.hist.lastIndexOf('s'+i);if(k>=0)LIVE.hist.splice(k,1)}saveLive();renderLive()});
 $('#lUndo').onclick=()=>{if(!LIVE||!LIVE.hist.length)return toast('Rien à annuler.');const t=LIVE.hist.pop(),i=+t[1];
  if(t[0]==='s')LIVE.p[i].s--;else LIVE.p[i].b--;saveLive();renderLive(t[0]==='b');toast(t[0]==='b'?`Dernier bonus de ${LIVE.p[i].n} annulé`:`Dernier point de ${LIVE.p[i].n} annulé`)};
 function closeLive(){LIVE=null;saveLive();keepAwake(false);document.body.classList.remove('live')}
@@ -232,7 +243,7 @@ $('#lEnd').onclick=async()=>{const L=LIVE;if(!L)return;const [A,B]=L.p;if(!A.s&&
  const st=old?{date:old.Date,heure:old.Heure}:stamp(),before=ST,oxp=obsXPlive(L),xpCum=before.xp-(old?N(old['XP gagnée']):0)+oxp;
  const row={Type:'Observation',Date:st.date,Heure:st.heure,'ID match':L.id,'Activité':L.act,
   'Joueur A':A.n,'Joueur B':B.n,'Score A':A.s,'Score B':B.s,'Bonus A':A.obs,'Bonus B':B.obs,'Bonus A validés':A.b,'Bonus B validés':B.b,
-  Saisie:'Observateur',...(L.c?{Format:'Au temps',Chrono:L.c.mode==='down'?'Minuteur':'Chronomètre',...(L.c.mode==='down'?{'Durée prévue (min)':Math.round(L.c.dur/60)}:{}),'Temps joué':mmss(chrEcoule(L.c))}:(old&&old.Format?{}:{Format:'Au score'})),'XP gagnée':oxp,'XP cumulée':xpCum,Niveau:NIVEAUX[levelOf(xpCum)].nom,'Réglages':R_.codeCourt(CFG)};
+  Saisie:'Observateur',...(L.c?{Format:'Au temps',Chrono:L.c.mode==='down'?'Minuteur':'Chronomètre',...(L.c.mode==='down'?{'Durée prévue (min)':dureeMin(L.c.dur)}:{}),'Temps joué':mmss(chrEcoule(L.c))}:(old&&old.Format?{}:{Format:'Au score',...(L.cible?{'Score à atteindre':L.cible}:{})})),'XP gagnée':oxp,'XP cumulée':xpCum,Niveau:NIVEAUX[levelOf(xpCum)].nom,'Réglages':R_.codeCourt(CFG)};
  if(old)row['Modifié']=horodate();
  try{if(old)await remplacerLigne(old,row);else{const ok=await ELEVE.enregistrer(APP_ID,row);if(!ok)throw new Error('élève non identifié')}}catch(e){toast("Le match n'a pas pu être enregistré. Le direct reste ouvert.",true);return}
  const gain=oxp-(old?N(old['XP gagnée']):0);

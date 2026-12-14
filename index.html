@@ -47,9 +47,14 @@
   <div class="chips" id="mAct"></div>
   <h3>Format du match</h3>
   <div class="seg" id="mFmt"><button type="button" data-f="score" class="on">🎯 Au score</button><button type="button" data-f="temps">⏱️ Au temps</button></div>
+  <div id="fmtScore">
+   <p class="mut" style="margin:8px 0 4px">🎯 Score à atteindre</p>
+   <div class="prog"><button type="button" class="btn g" data-dc="-1" aria-label="Un point de moins">−</button><input type="number" id="mCible" min="1" max="99" inputmode="numeric" placeholder="libre" aria-label="Score à atteindre"><span>points</span><button type="button" class="btn g" data-dc="1" aria-label="Un point de plus">+</button></div>
+   <p class="mut" id="cibleNote" style="margin:6px 0 0"></p>
+  </div>
   <div id="fmtTemps" hidden>
-   <div class="seg" id="mChr" style="margin-top:8px"><button type="button" data-c="down" class="on">⏳ Minuteur</button><button type="button" data-c="up">⏱️ Chronomètre</button></div>
-   <div id="durZone"><p class="mut" style="margin:8px 0 4px">Durée du match</p><div class="durs" id="mDur"></div></div>
+   <p class="mut" style="margin:8px 0 4px">⏳ Durée du minuteur</p>
+   <div class="prog"><button type="button" class="btn g" data-dd="-30" aria-label="30 secondes de moins">−</button><input type="number" id="mDurMin" min="0" max="90" inputmode="numeric" aria-label="Minutes"><span>min</span><input type="number" id="mDurSec" min="0" max="59" step="5" inputmode="numeric" aria-label="Secondes"><span>s</span><button type="button" class="btn g" data-dd="30" aria-label="30 secondes de plus">+</button></div>
    <p class="mut" id="chrNote" style="margin:6px 0 0"></p>
   </div>
   <div id="postSetup">
