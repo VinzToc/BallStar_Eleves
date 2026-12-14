@@ -1,9 +1,17 @@
 [
  {
-  "v": "2.8.1",
+  "v": "2.9.1",
   "date": "2026-12-09",
   "items": [
    "Sauvegarde automatique : si un dossier de sauvegarde est choisi dans MesAppsEPS Élève (ordinateur, Chrome ou Edge), l'appli y enregistre maintenant elle-même la sauvegarde complète dès que tes données changent. Un petit bandeau « Reprendre » s'affiche si le navigateur demande de réautoriser le dossier."
+  ]
+ },
+ {
+  "v": "2.9.0",
+  "date": "2026-12-14",
+  "items": [
+   "🎯 Au score : tu peux régler le score à atteindre (ou le laisser libre). En direct, l'appli te propose de terminer le match dès qu'un joueur l'atteint.",
+   "⏳ Au temps : le minuteur se programme librement (minutes et secondes, ou boutons − / +). Le chronomètre est retiré."
   ]
  },
  {

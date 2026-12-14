@@ -279,7 +279,13 @@ input[type=number]{-moz-appearance:textfield;appearance:textfield}
 .m .acts{display:flex;gap:4px;justify-content:flex-end;flex-wrap:wrap;margin-top:3px}
 .m .acts .qr,.m .acts .del{margin-top:0}
 
-/* v2.8 : match au temps (minuteur / chronomètre) */
+/* v2.9 : minuteur et score à atteindre programmables */
+.prog{display:flex;align-items:center;gap:6px;flex-wrap:wrap}
+.prog input{width:4.6em;text-align:center;font:inherit;font-size:1.25rem;font-weight:800;padding:8px 6px;border-radius:12px;border:2px solid var(--line);background:#0004;color:var(--tx);font-variant-numeric:tabular-nums}
+.prog input:focus{outline:none;border-color:var(--y)}
+.prog span{font-weight:700;color:var(--mut,#aab)}
+.prog .btn{min-width:44px;padding:8px 12px;font-size:1.2rem;font-weight:900}
+/* v2.8 : match au temps */
 .durs{display:flex;flex-wrap:wrap;gap:6px}
 .durs button{border:2px solid var(--line);background:#0004;border-radius:12px;padding:7px 10px;font-weight:800;cursor:pointer;font-size:.85rem}
 .durs button.on{border-color:var(--y);background:#ffe14a22;color:var(--y)}
