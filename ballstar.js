@@ -9,7 +9,7 @@ const norm=s=>String(s||'').normalize('NFD').replace(/[̀-ͯ]/g,'').toLowerCase(
 const N=v=>{const n=Number(v);return isFinite(n)?n:0};
 const fileSafe=s=>String(s||'').normalize('NFD').replace(/[̀-ͯ]/g,'').replace(/[^\w-]+/g,'_').replace(/^_+|_+$/g,'');
 const ls={get(k){try{return localStorage.getItem(k)}catch(e){return null}},set(k,v){try{localStorage.setItem(k,v)}catch(e){}}};
-const {AVATARS,NIVEAUX,avatarSVG,badgeSVG,logoSVG}=window.BSART;
+const {AVATARS,NIVEAUX,avatarSVG,badgeSVG,logoSVG,syncAvatars}=window.BSART;
 
 /* ───────── Règles et réglages (lecture seule côté élève) ─────────
    Les réglages ne se modifient que dans l'interface prof (BallStar_Prof). L'élève peut seulement importer
@@ -20,7 +20,7 @@ function loadCfg(){try{const o=JSON.parse(ls.get(CFG_KEY)||'null');if(o&&o.cfg&&
 let CFG=loadCfg();
 const saveCfg=()=>ls.set(CFG_KEY,JSON.stringify({cfg:CFG,code:R_.signe(CFG)}));
 const levelOf=xp=>R_.levelOf(CFG,xp);
-function state(rows){const p=R_.progression(CFG,rows);p.unlocked=new Set(AVATARS.filter(a=>a.defi?p.defis.find(d=>d.id===a.defi).done:a.legende!=null?p.etoiles>=CFG.legendes[a.legende]:a.niveau<=p.lvl).map(a=>a.id));return p}
+function state(rows){syncAvatars(CFG);const p=R_.progression(CFG,rows);p.unlocked=new Set(AVATARS.filter(a=>a.defi?p.defis.find(d=>d.id===a.defi).done:a.legende!=null?p.etoiles>=CFG.legendes[a.legende]:a.niveau<=p.lvl).map(a=>a.id));return p}
 
 /* ───────── Données élève ───────── */
 let ME=null,ROWS=[],ST=state([]);
@@ -44,7 +44,7 @@ function confetti(box){const c=document.createElement('div');c.className='confet
  for(let i=0;i<40;i++){const s=document.createElement('span');s.style.left=Math.random()*100+'%';s.style.background=cols[i%cols.length];s.style.animationDelay=(Math.random()*.6)+'s';c.appendChild(s)}box.appendChild(c)}
 
 /* ───────── Arène ───────── */
-function xpInfo(){const s=CFG.seuils,l=ST.lvl;if(l>=3)return{pct:100,txt:`${ST.xp} XP`,next:'Niveau maximum atteint : tu es une Star ⭐'};
+function xpInfo(){const s=CFG.seuils,l=ST.lvl;if(l>=NIVEAUX.length-1)return{pct:100,txt:`${ST.xp} XP`,next:'Niveau maximum atteint : tu es une Star ⭐'};
  const a=N(s[l]),b=N(s[l+1]);return{pct:Math.max(2,Math.min(100,(ST.xp-a)/(b-a)*100)),txt:`${ST.xp} / ${b} XP`,next:`Encore ${b-ST.xp} XP pour passer ${NIVEAUX[l+1].nom}`}}
 function obsItem(r,del){const act=ACTS.find(a=>a.n===r['Activité'])||{e:'🎮'};
  return `<div class="m obs"><span class="e" aria-hidden="true">👀</span><div class="t"><b>Observateur · ${esc(r['Joueur A'])} vs ${esc(r['Joueur B'])}</b><small>${esc(fmtDate(r.Date))} · ${act.e} ${esc(r['Activité']||'')} · ${N(r['Bonus A validés'])+N(r['Bonus B validés'])} bonus notés${r['Modifié']?' · ✏️ corrigé':''}</small></div>

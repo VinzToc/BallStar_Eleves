@@ -1,6 +1,6 @@
 # Ball Star (MesAppsEPS Élève)
 Challenge XP pour les activités d'opposition : tennis de table, badminton, tennis, pickleball, padel, boxe française, lutte, judo.
-L'élève enregistre ses matchs, gagne de l'expérience, monte de niveau (Bronze, Argent, Or, Star) et débloque des avatars originaux avec les niveaux et des défis spéciaux.
+L'élève enregistre ses matchs, gagne de l'expérience, monte de niveau (Bronze, Argent, Or, Platine, Diamant, Star) et débloque des avatars originaux avec les niveaux et des défis spéciaux.
 
 Dépôt conseillé : `BallStar_Eleves` → https://vinztoc.github.io/BallStar_Eleves/
 
@@ -27,7 +27,7 @@ La 1re étoile débloque l'avatar du défi, la 2e et la 3e s'affichent en haut �
 | Maîtrise totale (Zen) : matchs d'affilée avec au moins un bonus validé | 5 | 10 | 15 |
 
 ## Avatars légendaires (aura étoilée)
-Débloqués avec le total d'étoiles de défis (sur 18) : Comète (6), Éclipse (10), Galaxie (14), Supernova (18). 14 avatars en tout.
+Débloqués avec le total d'étoiles de défis (sur 3 × nombre de défis ; 18 avec les 6 défis d'origine) : Comète (6), Éclipse (10), Galaxie (14), Supernova (18). 16 avatars d'origine (dont Givre — Platine — et Prisme — Diamant, v2.10), plus un avatar généré pour chaque défi ajouté par le professeur.
 
 ## Bonus BallStar
 10 actions motrices par APSA (liste de référence « 50 actions motrices à valoriser en matchs-défis en EPS », complétée pour le tennis). Le professeur peut modifier les listes ou imposer un bonus dans Ball Star Prof.
